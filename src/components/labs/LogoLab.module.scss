@@ -1,0 +1,36 @@
+@use "styles/mixins" as *;
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+// Material picker, centred along the bottom of the lab
+.picker {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  translate: -50% 0;
+  display: flex;
+  gap: 8px;
+}
+
+.option {
+  @include label;
+  height: 40px;
+  padding-inline: 20px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  transition:
+    background 200ms,
+    color 200ms;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.06);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+}

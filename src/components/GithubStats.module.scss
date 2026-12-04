@@ -1,0 +1,133 @@
+@use 'styles/mixins' as *;
+
+// Lined layout to match the rest of the About page: mono labels, rules between rows,
+// monochrome bars in the ink colour.
+// Follows straight on from Tech stack on the About page (its own top rule divides them)
+.stats {
+  margin-bottom: 160px;
+}
+
+.label {
+  @include label;
+}
+
+// Same two-column grid as the other About rows: label left, content in the right column
+.contributions,
+.languages {
+  @include ruled;
+  display: grid;
+  column-gap: var(--gutter);
+  padding-top: 16px;
+
+  // Label → content gap matches the other rows (var(--gutter)): below the label on
+  // mobile, between the columns on desktop
+  > :first-child {
+    margin-bottom: var(--gutter);
+  }
+
+  @include from(768px) {
+    grid-template-columns: 1fr 1fr;
+
+    > :first-child {
+      margin-bottom: 0;
+    }
+
+    > :not(:first-child) {
+      grid-column: 2;
+    }
+  }
+}
+
+.contributions {
+  padding-bottom: 40px;
+}
+
+.bigNumber {
+  font-size: clamp(96px, 16vw, 280px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+// Contribution calendar — GitHub's grid, in ink instead of green
+.calendarScroll {
+  margin-top: 40px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.calendar {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  gap: 3px;
+  min-width: 520px; // ~7px cells at least; narrower screens scroll instead of shrinking to dots
+}
+
+.day {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--ink);
+
+  &[data-level='0'] {
+    background: rgba(0, 0, 0, 0.06);
+  }
+  &[data-level='1'] {
+    opacity: 0.25;
+  }
+  &[data-level='2'] {
+    opacity: 0.5;
+  }
+  &[data-level='3'] {
+    opacity: 0.75;
+  }
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 12px;
+
+  .day {
+    width: 11px;
+  }
+
+  .label:first-child {
+    margin-right: 4px;
+  }
+  .label:last-child {
+    margin-left: 4px;
+  }
+}
+
+
+
+.language {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 10px;
+  padding-bottom: 28px;
+}
+
+.percentage {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left center;
+}

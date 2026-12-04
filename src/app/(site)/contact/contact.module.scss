@@ -1,0 +1,42 @@
+@use 'styles/mixins' as *;
+
+.body {
+  @include page-padding;
+  display: grid;
+  gap: 80px var(--gutter);
+  padding-bottom: 120px;
+
+  @include from(768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.direct {
+  align-self: start;
+  display: grid;
+  gap: 12px;
+
+  @include from(768px) {
+    position: sticky;
+    top: var(--nav-height);
+  }
+}
+
+.label {
+  @include label;
+  margin-top: 32px;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.email {
+  font-size: clamp(22px, 2vw, 32px);
+  letter-spacing: -0.02em;
+}
+
+.note {
+  font-size: 14px;
+  opacity: 0.6;
+}

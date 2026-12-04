@@ -1,0 +1,113 @@
+@use 'styles/mixins' as *;
+
+.form {
+  display: grid;
+}
+
+.empty {
+  @include label;
+}
+
+.progress {
+  display: flex;
+  gap: 8px;
+
+  span {
+    flex: 1;
+    height: 2px;
+    background: rgb(0 0 0 / 0.15);
+    transition: background 300ms;
+
+    &[data-done] {
+      background: var(--ink);
+    }
+  }
+}
+
+.stepLabel {
+  @include label;
+  padding-block: 14px 40px;
+}
+
+.fieldset {
+  border: 0;
+}
+
+.question {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 40px;
+}
+
+.options {
+  border-bottom: 1px solid var(--ink);
+}
+
+.option {
+  @include ruled;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 18px;
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 200ms, padding 200ms;
+
+  input {
+    accent-color: var(--ink);
+  }
+
+  span:nth-of-type(1) {
+    flex: 1;
+  }
+
+  &:hover {
+    background: rgb(0 0 0 / 0.05);
+    padding-inline: 16px;
+  }
+}
+
+.arrow {
+  opacity: 0;
+  transition: opacity 200ms;
+
+  .option:hover & {
+    opacity: 1;
+  }
+}
+
+.input {
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 22px;
+  resize: vertical;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 40px;
+}
+
+.pill {
+  @include label;
+  height: 48px;
+  min-width: 160px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--bg);
+}

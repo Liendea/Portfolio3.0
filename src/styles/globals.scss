@@ -1,0 +1,107 @@
+@use "tokens" as *;
+
+:root {
+  --bg: #{$bg};
+  --ink: #{$ink};
+  --paper: #{$paper};
+  --accent: #{$accent};
+  --margin: #{$margin-mobile};
+  --gutter: #{$gutter};
+  --nav-height: 120px;
+  --font-mono: var(--font-geist-mono);
+
+  @media (min-width: $bp-tablet) {
+    --margin: #{$margin};
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  max-width: 140rem;
+  margin: 0 auto;
+}
+
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+// Keep the intrinsic aspect ratio when the width is constrained
+// (next/image sets width/height attributes; `fill` images override this inline)
+img,
+video {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+// On the home page the hero logo flies into the nav — hide the nav logo until it lands,
+// and the nav links until it has (Hero fades them in).
+// Next.js keeps visited pages mounted but hidden (React <Activity>, display: none) after
+// client-side navigation, so ignore a hero that sits inside a hidden subtree.
+body:has([data-hero-intro]):not(
+    :has(
+      [style*="display: none"] [data-hero-intro],
+      [data-hero-intro][style*="display: none"]
+    )
+  )
+  :is([data-nav-logo], [data-nav-menu]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body :is([data-nav-logo], [data-nav-menu]) {
+    opacity: 1 !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

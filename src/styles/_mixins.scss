@@ -1,0 +1,37 @@
+@use 'tokens' as *;
+
+@mixin from($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+// Small uppercase mono label used everywhere (LET'S TALK, SCOPE, YEAR…)
+@mixin label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+// Full-width display heading (WORK, About, Contact) that scales with the viewport
+@mixin display {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(96px, 26vw, 600px);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+// Rule above a row — the lined layout from the case-study pages
+@mixin ruled {
+  border-top: 1px solid var(--ink);
+}
+
+@mixin page-padding {
+  padding-inline: $margin-mobile;
+  @include from($bp-tablet) {
+    padding-inline: $margin;
+  }
+}

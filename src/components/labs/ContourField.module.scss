@@ -1,0 +1,11 @@
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  // Line colour is read from here by the canvas code
+  color: var(--ink);
+  pointer-events: none;
+  // Soft fade towards the edges so the field melts into the page
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, black 35%, transparent 95%);
+}

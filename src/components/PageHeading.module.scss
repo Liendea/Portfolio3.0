@@ -1,0 +1,20 @@
+@use 'styles/mixins' as *;
+
+.wrap {
+  @include page-padding;
+  padding-top: calc(var(--nav-height) + 2rem);
+}
+
+.title {
+  @include display;
+  padding-bottom: 32px;
+}
+
+.meta {
+  @include ruled;
+  @include label;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 14px;
+  padding-bottom: 64px;
+}

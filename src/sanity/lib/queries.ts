@@ -1,0 +1,39 @@
+import { defineQuery } from 'next-sanity'
+
+const image = `{..., asset->{_id, url, metadata{lqip, dimensions}}}`
+
+export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
+  name, email, locations, socials, navItems, footerCta, seoTitle, seoDescription,
+  logo${image}, logoLight${image}, "logoSvgUrl": logoSvg.asset->url
+}`)
+
+const projectCard = `_id, title, "slug": slug.current, year, disciplines, coverImage${image}`
+
+export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
+  heroName, heroRole, heroIntro, heroWordmark, heroImage${image}, aboutTeaser, labs,
+  featuredProjects[]->{${projectCard}}
+}`)
+
+export const projectsQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(order asc, year desc){${projectCard}}`)
+
+export const projectSlugsQuery = defineQuery(`*[_type == "project" && defined(slug.current)].slug.current`)
+
+export const projectQuery = defineQuery(`*[_type == "project" && slug.current == $slug][0]{
+  ${projectCard}, label, intro, scope, stack, role, context, links, heroIsDark,
+  heroImage${image},
+  gallery[]{_key, layout, images[]${image}},
+  statement, designToCode{design${image}, build${image}},
+  "next": coalesce(
+    *[_type == "project" && defined(slug.current) && order > ^.order] | order(order asc)[0]{${projectCard}},
+    *[_type == "project" && defined(slug.current)] | order(order asc)[0]{${projectCard}}
+  )
+}`)
+
+export const aboutPageQuery = defineQuery(`*[_type == "aboutPage"][0]{
+  heading, kicker, positioning, lookingFor, techGroups, storyLabel, story,
+  githubUsername, labCaption, portrait${image}, "cvUrl": cv.asset->url
+}`)
+
+export const contactPageQuery = defineQuery(`*[_type == "contactPage"][0]{
+  heading, kicker, directNote, steps, successHeading, successText
+}`)
