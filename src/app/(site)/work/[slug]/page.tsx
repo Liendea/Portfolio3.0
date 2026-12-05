@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { SanityImage } from '@/components/SanityImage'
+import { SanityMedia } from '@/components/SanityMedia'
 import { getProject, getProjectSlugs } from '@/sanity/lib/data'
 import styles from '@/app/(site)/work/[slug]/project.module.scss'
 
@@ -75,9 +76,9 @@ async function ProjectContent({ params }: Props) {
 
         {project.gallery?.map((row) => (
           <div key={row._key} className={styles.gallery} data-layout={row.layout}>
-            {row.images?.map((img, i) => (
+            {row.images?.map((item, i) => (
               <div key={i} className={styles.galleryItem}>
-                <SanityImage image={img} sizes={row.layout === 'full' ? '100vw' : '50vw'} />
+                <SanityMedia media={item} sizes={row.layout === 'full' ? '100vw' : '50vw'} />
               </div>
             ))}
           </div>
@@ -90,15 +91,15 @@ async function ProjectContent({ params }: Props) {
           </section>
         )}
 
-        {(project.designToCode?.design || project.designToCode?.build) && (
+        {(project.designToCode?.design?.[0] || project.designToCode?.build?.[0]) && (
           <section className={styles.designToCode}>
             <p className={styles.label}>From Figma to code</p>
             <div className={styles.gallery} data-layout="half">
               <div className={styles.galleryItem}>
-                <SanityImage image={project.designToCode.design} sizes="50vw" />
+                <SanityMedia media={project.designToCode.design?.[0]} sizes="50vw" />
               </div>
               <div className={styles.galleryItem}>
-                <SanityImage image={project.designToCode.build} sizes="50vw" />
+                <SanityMedia media={project.designToCode.build?.[0]} sizes="50vw" />
               </div>
             </div>
           </section>
@@ -106,8 +107,18 @@ async function ProjectContent({ params }: Props) {
 
         {project.next && project.next.slug !== project.slug && (
           <Link href={`/work/${project.next.slug}`} className={styles.next}>
-            <span className={styles.label}>Next project</span>
-            <span className={styles.nextTitle}>{project.next.title} →</span>
+            <span className={styles.nextText}>
+              <span className={styles.label}>Next project</span>
+              <span className={styles.nextTitle}>{project.next.title} →</span>
+              <span className={styles.label}>
+                {[project.next.year, ...(project.next.disciplines ?? [])].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            {project.next.coverImage?.asset && (
+              <span className={styles.nextImage}>
+                <SanityImage image={project.next.coverImage} sizes="(min-width: 768px) 50vw, 100vw" alt="" />
+              </span>
+            )}
           </Link>
         )}
       </div>

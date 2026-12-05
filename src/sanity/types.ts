@@ -12,6 +12,16 @@ export interface SanityImage {
   crop?: { top: number; bottom: number; left: number; right: number }
 }
 
+export interface SanityVideo {
+  _type: 'videoWithPoster'
+  _key?: string
+  alt?: string
+  url?: string
+  poster?: SanityImage
+}
+
+export type SanityMedia = SanityImage | SanityVideo
+
 export interface Link {
   _key?: string
   label: string
@@ -24,6 +34,7 @@ export interface SiteSettings {
   locations?: string[]
   socials?: Link[]
   navItems?: Link[]
+  footerCtaKicker?: string
   footerCta?: string
   seoTitle?: string
   seoDescription?: string
@@ -44,7 +55,7 @@ export interface ProjectCard {
 export interface GalleryRow {
   _key: string
   layout: 'full' | 'half'
-  images?: SanityImage[]
+  images?: SanityMedia[]
 }
 
 export interface Project extends ProjectCard {
@@ -59,7 +70,7 @@ export interface Project extends ProjectCard {
   heroImage?: SanityImage
   gallery?: GalleryRow[]
   statement?: { label?: string; text?: string }
-  designToCode?: { design?: SanityImage; build?: SanityImage }
+  designToCode?: { design?: SanityMedia[]; build?: SanityMedia[] }
   next?: ProjectCard | null
 }
 

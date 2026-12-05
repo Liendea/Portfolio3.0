@@ -1,13 +1,11 @@
-import Link from 'next/link'
+import { FooterCta } from '@/components/FooterCta'
 import type { SiteSettings } from '@/sanity/types'
 import styles from '@/components/Footer.module.scss'
 
 export function Footer({ settings }: { settings: SiteSettings | null }) {
   return (
     <footer className={styles.footer}>
-      <Link href="/contact" className={styles.cta}>
-        {settings?.footerCta ?? "Let's talk"} →
-      </Link>
+      <FooterCta kicker={settings?.footerCtaKicker ?? 'Want to work together?'} text={settings?.footerCta ?? "Let's talk"} />
       <div className={styles.grid}>
         <div>
           <p className={styles.label}>Say hello</p>

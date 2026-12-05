@@ -10,8 +10,8 @@ export const galleryRow = defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'Full width (1 image)', value: 'full' },
-          { title: 'Two columns (2 images)', value: 'half' },
+          { title: 'Full width (1 item)', value: 'full' },
+          { title: 'Two columns (2 items)', value: 'half' },
         ],
         layout: 'radio',
       },
@@ -19,21 +19,26 @@ export const galleryRow = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      // Kept as `images` so existing rows stay valid; holds images and videos.
       name: 'images',
+      title: 'Media',
       type: 'array',
-      of: [{ type: 'imageWithAlt' }],
+      of: [{ type: 'imageWithAlt' }, { type: 'videoWithPoster' }],
       validation: (r) =>
         r.required().custom((images, ctx) => {
           const layout = (ctx.parent as { layout?: string })?.layout
           const count = images?.length ?? 0
-          if (layout === 'full' && count !== 1) return 'Full width rows take exactly 1 image'
-          if (layout === 'half' && count !== 2) return 'Two-column rows take exactly 2 images'
+          if (layout === 'full' && count !== 1) return 'Full width rows take exactly 1 image or video'
+          if (layout === 'half' && count !== 2) return 'Two-column rows take exactly 2 images or videos'
           return true
         }),
     }),
   ],
   preview: {
-    select: { layout: 'layout', media: 'images.0' },
-    prepare: ({ layout, media }) => ({ title: layout === 'full' ? 'Full width' : 'Two columns', media }),
+    select: { layout: 'layout', first: 'images.0', poster: 'images.0.poster' },
+    prepare: ({ layout, first, poster }) => ({
+      title: layout === 'full' ? 'Full width' : 'Two columns',
+      media: first?._type === 'videoWithPoster' ? poster : first,
+    }),
   },
 })

@@ -36,12 +36,13 @@
   color: var(--ink);
 }
 
+// Inline links from tablet up; below that MobileMenu's hamburger takes over
 .links {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
+  display: none;
 
   @include from($bp-tablet) {
+    display: flex;
+    align-items: baseline;
     gap: 24px;
   }
 

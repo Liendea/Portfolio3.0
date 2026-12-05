@@ -3,9 +3,15 @@ import { defineQuery } from 'next-sanity'
 const image = `{..., asset->{_id, url, metadata{lqip, dimensions}}}`
 
 export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
-  name, email, locations, socials, navItems, footerCta, seoTitle, seoDescription,
+  name, email, locations, socials, navItems, footerCtaKicker, footerCta, seoTitle, seoDescription,
   logo${image}, logoLight${image}, "logoSvgUrl": logoSvg.asset->url
 }`)
+
+// Image or video: videos resolve their file URL and poster, images keep the usual projection.
+const media = `{
+  _type == "videoWithPoster" => {_type, _key, alt, "url": video.asset->url, poster${image}},
+  _type != "videoWithPoster" => ${image}
+}`
 
 const projectCard = `_id, title, "slug": slug.current, year, disciplines, coverImage${image}`
 
@@ -21,8 +27,8 @@ export const projectSlugsQuery = defineQuery(`*[_type == "project" && defined(sl
 export const projectQuery = defineQuery(`*[_type == "project" && slug.current == $slug][0]{
   ${projectCard}, label, intro, scope, stack, role, context, links, heroIsDark,
   heroImage${image},
-  gallery[]{_key, layout, images[]${image}},
-  statement, designToCode{design${image}, build${image}},
+  gallery[]{_key, layout, images[]${media}},
+  statement, designToCode{design[]${media}, build[]${media}},
   "next": coalesce(
     *[_type == "project" && defined(slug.current) && order > ^.order] | order(order asc)[0]{${projectCard}},
     *[_type == "project" && defined(slug.current)] | order(order asc)[0]{${projectCard}}

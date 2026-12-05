@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { SiteSettings } from '@/sanity/types'
 import { SanityImage } from '@/components/SanityImage'
 import { NavLink } from '@/components/NavLink'
+import { MobileMenu } from '@/components/MobileMenu'
 import styles from '@/components/Nav.module.scss'
 
 export function Nav({ settings }: { settings: SiteSettings | null }) {
@@ -19,6 +20,7 @@ export function Nav({ settings }: { settings: SiteSettings | null }) {
             </li>
           ))}
         </ul>
+        <MobileMenu items={items} />
       </nav>
     </header>
   )

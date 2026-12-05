@@ -26,6 +26,7 @@ export const siteSettings = defineType({
     defineField({ name: 'email', type: 'string', group: 'contact', validation: (r) => r.email() }),
     defineField({ name: 'locations', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' }, group: 'contact' }),
     defineField({ name: 'socials', type: 'array', of: [{ type: 'link' }], group: 'contact' }),
+    defineField({ name: 'footerCtaKicker', title: 'Footer call to action — small text above', type: 'string', initialValue: 'Want to work together?', group: 'contact' }),
     defineField({ name: 'footerCta', title: 'Footer call to action', type: 'string', initialValue: "Let's talk", group: 'contact' }),
     defineField({ name: 'seoTitle', type: 'string', group: 'seo' }),
     defineField({ name: 'seoDescription', type: 'text', rows: 3, group: 'seo' }),

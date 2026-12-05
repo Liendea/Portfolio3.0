@@ -5,12 +5,36 @@
   padding-block: 160px 40px;
 }
 
-.cta {
-  display: block;
-  font-size: clamp(56px, 10vw, 100px);
-  line-height: 1;
-  letter-spacing: -0.04em;
+// Secondary to page-level CTAs (e.g. Next project): mid-size, in the right half,
+// lined up with the third footer column
+.ctaRow {
+  display: grid;
+  gap: var(--gutter);
   padding-bottom: 64px;
+
+  @include from(768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.cta {
+  display: grid;
+  gap: 4px;
+
+  @include from(768px) {
+    grid-column: 3 / -1;
+  }
+
+  &:hover .ctaText {
+    opacity: 0.6;
+  }
+}
+
+.ctaText {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  transition: opacity 200ms;
 }
 
 .grid {

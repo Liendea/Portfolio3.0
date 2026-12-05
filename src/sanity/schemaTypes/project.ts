@@ -1,5 +1,15 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
+/** One image or one video. Sanity has no single-field union, so it's an array capped at 1. */
+const mediaSlot = (name: string, title: string) =>
+  defineField({
+    name,
+    title,
+    type: 'array',
+    of: [defineArrayMember({ type: 'imageWithAlt' }), defineArrayMember({ type: 'videoWithPoster' })],
+    validation: (r) => r.max(1),
+  })
+
 export const project = defineType({
   name: 'project',
   title: 'Project',
@@ -54,8 +64,8 @@ export const project = defineType({
       type: 'object',
       group: 'media',
       fields: [
-        defineField({ name: 'design', title: 'Design (Figma)', type: 'imageWithAlt' }),
-        defineField({ name: 'build', title: 'Built result', type: 'imageWithAlt' }),
+        mediaSlot('design', 'Design (Figma)'),
+        mediaSlot('build', 'Built result'),
       ],
     }),
   ],
