@@ -4,7 +4,6 @@ import styles from '@/components/sections/project/project.module.scss'
 /** Title, label + intro, the ruled meta list and the external links. */
 export function ProjectOverview({ project }: { project: Project }) {
   const meta = [
-    ['Scope', project.scope?.join(' · ')],
     ['Stack', project.stack?.join(' · ')],
     ['Role', [project.role, project.context].filter(Boolean).join(' — ')],
     ['Year', project.year],

@@ -35,11 +35,19 @@
   padding-top: 14px;
 }
 
-.meta {
+// Scope as small outlined chips under the title
+.chips {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
 }
 
-.muted {
-  opacity: 0.55;
+.chip {
+  @include label;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.2;
 }

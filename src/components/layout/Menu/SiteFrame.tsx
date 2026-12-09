@@ -101,7 +101,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       // The site's unscaled width — measured on body, as the lifted frame keeps its old width until updated here
       const width = document.body.clientWidth || viewport
       el.style.setProperty('--frame-width', `${width}px`)
-      // The panel's real width (--menu-width is a clamp of 25vw); it only translates, so it measures the same closed
+      // The panel's real width (--menu-width is a clamp of 20vw); it only translates, so it measures the same closed
       const menuWidth = document.getElementById('site-menu')?.offsetWidth ?? viewport * 0.25
       scale.current = (viewport - FRAME_PAD * 3 - menuWidth) / width
       root.style.setProperty('--site-scale', String(scale.current))

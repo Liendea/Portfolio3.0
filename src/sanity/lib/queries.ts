@@ -13,7 +13,7 @@ const media = `{
   _type != "videoWithPoster" => ${image}
 }`
 
-const projectCard = `_id, title, "slug": slug.current, year, disciplines, coverImage${image}`
+const projectCard = `_id, title, "slug": slug.current, year, disciplines, scope, coverImage${image}`
 
 export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
   heroName, heroRole, heroIntro, heroWordmark, heroImage${image}, aboutTeaser, labs,

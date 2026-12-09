@@ -49,6 +49,7 @@ export interface ProjectCard {
   slug: string
   year: number
   disciplines?: ('Design' | 'Dev')[]
+  scope?: string[]
   coverImage?: SanityImage
 }
 
@@ -61,7 +62,6 @@ export interface GalleryRow {
 export interface Project extends ProjectCard {
   label?: string
   intro?: string
-  scope?: string[]
   stack?: string[]
   role?: string
   context?: string

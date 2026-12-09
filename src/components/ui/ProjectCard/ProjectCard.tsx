@@ -4,7 +4,7 @@ import { SanityImage } from '@/components/media/SanityImage'
 import styles from '@/components/ui/ProjectCard/ProjectCard.module.scss'
 
 export function ProjectCard({ project }: { project: ProjectCardType }) {
-  const disciplines = (project.disciplines ?? []).join(' + ')
+  const scope = project.scope ?? []
   return (
     <Link href={`/work/${project.slug}`} className={styles.card}>
       <div className={styles.media}>
@@ -13,11 +13,17 @@ export function ProjectCard({ project }: { project: ProjectCardType }) {
       </div>
       <div className={styles.caption}>
         <span>{project.title}</span>
-        <span className={styles.meta}>
-          {disciplines && <span className={styles.muted}>{disciplines}</span>}
-          <span>{project.year}</span>
-        </span>
+        <span>{project.year}</span>
       </div>
+      {scope.length > 0 && (
+        <ul className={styles.chips} aria-label="Scope">
+          {scope.map((s) => (
+            <li key={s} className={styles.chip}>
+              {s}
+            </li>
+          ))}
+        </ul>
+      )}
     </Link>
   )
 }

@@ -31,7 +31,7 @@ export const project = defineType({
       group: 'card',
       of: [{ type: 'string' }],
       options: { list: ['Design', 'Dev'], layout: 'grid' },
-      description: 'Shown as DESIGN / DEV / DESIGN + DEV under the card',
+      description: 'Shown next to the year in the Next project link at the bottom of a project page',
     }),
     defineField({ name: 'coverImage', type: 'imageWithAlt', group: 'card', description: '16:10 thumbnail on /work', validation: (r) => r.required() }),
     defineField({ name: 'order', type: 'number', group: 'card', description: 'Lower numbers show first' }),
@@ -39,7 +39,7 @@ export const project = defineType({
     // Intro & meta
     defineField({ name: 'label', type: 'string', group: 'intro', description: 'Small mono label next to the intro, e.g. "24/7 OFFICE TV DASHBOARD · SYDNEY"' }),
     defineField({ name: 'intro', type: 'text', rows: 5, group: 'intro', description: '~80 words: the problem and what you did' }),
-    defineField({ name: 'scope', type: 'array', group: 'intro', of: [{ type: 'string' }], options: { layout: 'tags' } }),
+    defineField({ name: 'scope', type: 'array', group: 'intro', of: [{ type: 'string' }], options: { layout: 'tags' }, description: 'Shown as chips under the title on the project cards (Work, Selected work)' }),
     defineField({ name: 'stack', type: 'array', group: 'intro', of: [{ type: 'string' }], options: { layout: 'tags' } }),
     defineField({ name: 'role', type: 'string', group: 'intro' }),
     defineField({ name: 'context', type: 'string', group: 'intro', description: 'e.g. Internship (LIA), School project, Client' }),

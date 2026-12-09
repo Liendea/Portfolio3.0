@@ -9,7 +9,7 @@
   --gutter: #{$gutter};
   --nav-height: 120px;
   // Side menu panel: a quarter of the screen, within limits (components/layout/Menu)
-  --menu-width: clamp(320px, 25vw, 560px);
+  --menu-width: clamp(320px, 20vw, 560px);
   --font-mono: var(--font-geist-mono);
 
   @media (min-width: $bp-tablet) {
