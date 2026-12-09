@@ -30,7 +30,7 @@ export const aboutPage = defineType({
     defineField({ name: 'storyLabel', type: 'string', initialValue: 'HOW I GOT INTO CODE & DESIGN', group: 'story' }),
     defineField({ name: 'story', type: 'array', of: [{ type: 'block' }], group: 'story' }),
     defineField({ name: 'githubUsername', type: 'string', initialValue: 'Liendea', group: 'story' }),
-    defineField({ name: 'labCaption', title: 'LAB 03 caption', type: 'string', initialValue: 'LAB 03 — ASCII FIELD · CANVAS 2D', group: 'story' }),
+    defineField({ name: 'labCaption', title: 'LAB 03 caption', type: 'string', initialValue: 'LAB 03 — CHALKBOARD · CANVAS 2D · POINTER EVENTS', group: 'story' }),
   ],
   preview: { prepare: () => ({ title: 'About page' }) },
 })

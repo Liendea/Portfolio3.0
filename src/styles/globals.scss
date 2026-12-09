@@ -8,11 +8,51 @@
   --margin: #{$margin-mobile};
   --gutter: #{$gutter};
   --nav-height: 120px;
+  // Side menu panel: a quarter of the screen, within limits (components/layout/Menu)
+  --menu-width: clamp(320px, 25vw, 560px);
   --font-mono: var(--font-geist-mono);
 
   @media (min-width: $bp-tablet) {
     --margin: #{$margin};
   }
+}
+
+// Dark theme (Settings → Dark): near-black page, beige text, dark-grey surfaces (menu panel)
+:root[data-theme='dark'] {
+  --bg: #0d0d0d;
+  --ink: #{$bg};
+  --paper: #181818;
+  color-scheme: dark;
+}
+
+// The logo files are black: invert them on the dark theme
+:root[data-theme='dark'] :is([data-nav-logo], [data-logo]) img {
+  filter: invert(1);
+}
+
+// Animatable values for the scaled site frame (components/layout/Menu)
+@property --site-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --frame-pad {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --frame-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --mask-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
 *,

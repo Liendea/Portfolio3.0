@@ -1,0 +1,349 @@
+@use 'styles/tokens' as *;
+@use 'styles/mixins' as *;
+
+// ── Site frame (scaled site while the side panel is open) ─────────────────────────────
+// --site-scale, --frame-pad, --frame-radius and --mask-right are registered in globals so
+// they animate; SiteFrame sets them on .shell and removes them again on close.
+.shell {
+  transition:
+    --site-scale var(--menu-ms) $ease-out,
+    --frame-pad var(--menu-ms) $ease-out,
+    --frame-radius var(--menu-ms) $ease-out,
+    --mask-right var(--menu-ms) $ease-out;
+}
+
+.frame {
+  position: relative;
+  // Sticky footer: on pages shorter than the screen, main grows and pushes the footer to the bottom
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+
+  > main {
+    flex: 1 0 auto;
+  }
+
+  &[data-framed] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--frame-width);
+    transform-origin: 0 0;
+    // Keep the scroll position's top line at the frame's top edge, then scale from there
+    transform: translate(var(--frame-pad), calc(var(--frame-pad) - var(--scroll-y, 0) * var(--site-scale) * 1px))
+      scale(var(--site-scale));
+    will-change: transform;
+  }
+}
+
+// The rounded window around the scaled site: everything outside it is painted white
+.mask {
+  display: none;
+  position: fixed;
+  z-index: 30;
+  top: var(--frame-pad);
+  bottom: var(--frame-pad);
+  left: var(--frame-pad);
+  right: var(--mask-right);
+  border-radius: var(--frame-radius);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  pointer-events: none;
+
+  .frame[data-framed] ~ & {
+    display: block;
+  }
+}
+
+// ── Menu button (in the nav) ──────────────────────────────────────────────────────────
+// Outlined "Settings" pill (theme dropdown) + outlined circle with three dots (menu).
+// Text colour by default; white over dark areas (data-tone="dark").
+$bar-h: 44px;
+
+.bar {
+  --bar-fg: var(--ink);
+  --bar-line: color-mix(in srgb, var(--bar-fg) 40%, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: $bar-h;
+  color: var(--bar-fg);
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    opacity 300ms,
+    color 200ms,
+    transform 400ms $ease-out;
+
+  &[data-tone='dark'] {
+    --bar-fg: #fff;
+  }
+
+  // Scrolled down: slide up out of view (back in on any scroll up)
+  &[data-away] {
+    transform: translateY(-140px);
+  }
+
+  &[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.settingsToggle,
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $bar-h;
+  border: 1px solid var(--bar-line);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 200ms;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--bar-fg);
+  }
+}
+
+.settings {
+  position: relative;
+}
+
+.settingsToggle {
+  gap: 10px;
+  padding-inline: 20px 18px;
+}
+
+.caret {
+  width: 9px;
+  height: 6px;
+  fill: currentColor;
+  transition: transform 200ms;
+
+  [aria-expanded='true'] > & {
+    transform: rotate(180deg);
+  }
+}
+
+.dots {
+  width: $bar-h;
+
+  svg {
+    width: 18px;
+    height: 4px;
+    fill: currentColor;
+  }
+}
+
+// Theme dropdown under the Settings pill
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity 200ms,
+    transform 300ms $ease-out,
+    visibility 0s linear 300ms;
+
+  &[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 200ms,
+      transform 300ms $ease-out;
+  }
+}
+
+.dropdownLabel {
+  @include label;
+  padding: 4px 10px 6px;
+  opacity: 0.5;
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: left;
+  white-space: nowrap;
+
+  &:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+
+.radio {
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+
+  [aria-pressed='true'] > & {
+    background: currentColor;
+    box-shadow: inset 0 0 0 2px var(--bg);
+  }
+}
+
+// ── Panel ─────────────────────────────────────────────────────────────────────────────
+.panel {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 40px var(--margin) 32px;
+  background: var(--paper);
+  color: var(--ink);
+  visibility: hidden;
+  transform: translateX(100%);
+  container-type: inline-size;
+  transition:
+    transform var(--menu-ms, 700ms) $ease-out,
+    visibility 0s linear var(--menu-ms, 700ms);
+
+  &[data-open] {
+    visibility: visible;
+    transform: none;
+    transition: transform var(--menu-ms, 700ms) $ease-out;
+  }
+
+  @include from($bp-desktop) {
+    inset: $frame-pad $frame-pad $frame-pad auto;
+    width: var(--menu-width);
+    padding: 18px 24px 28px 8px;
+    transform: translateX(calc(100% + #{$frame-pad}));
+  }
+}
+
+.close {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.closeIcon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.links {
+  display: grid;
+  gap: 2px;
+  margin-top: 96px;
+}
+
+// Each link rises from behind a bottom-clipped mask, one after another
+.item {
+  clip-path: inset(-0.3em -0.3em 0 -0.3em);
+
+  .panel[data-open] & .link {
+    animation: rise 700ms $ease-out both;
+    animation-delay: calc(200ms + var(--i) * 60ms);
+  }
+}
+
+.link {
+  display: block;
+  padding: 2px 12px 6px;
+  font-size: clamp(44px, 13vw, 72px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  transition: opacity 200ms;
+
+  &:hover {
+    opacity: 0.6;
+  }
+
+  &[data-active] {
+    background: var(--ink);
+    color: var(--paper);
+    opacity: 1;
+  }
+
+  @include from($bp-desktop) {
+    padding: 4px 16px 8px;
+    // Follows the panel width (80px at 25% of a 1728 screen)
+    font-size: clamp(48px, 20cqi, 104px);
+  }
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-size: 16px;
+  font-weight: 500;
+
+  @include from($bp-desktop) {
+    margin-left: 16px;
+  }
+
+  ul {
+    display: grid;
+    gap: 6px;
+  }
+
+  a {
+    overflow-wrap: anywhere;
+  }
+
+  // Narrow panel (small desktops): Socials above Contact
+  @container (max-width: 400px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.label {
+  @include label;
+  margin-bottom: 10px;
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+// The full-screen menu (below the panel breakpoint) stops the page scrolling behind it
+@media (max-width: #{$bp-desktop - 1px}) {
+  :global(html):has(.panel[data-open]) {
+    overflow: hidden;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-open] .item .link {
+    animation: none;
+  }
+}

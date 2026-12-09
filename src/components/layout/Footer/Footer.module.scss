@@ -1,0 +1,83 @@
+@use "styles/mixins" as *;
+
+.footer {
+  @include page-padding;
+  padding-block: 160px 40px;
+}
+
+// About teaser on the left, contact CTA on the right (lined up with the third column).
+// Secondary to page-level CTAs (e.g. Next project): mid-size.
+.ctaRow {
+  display: grid;
+  gap: var(--gutter);
+  padding-bottom: 64px;
+
+  @include from(768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.teaser {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+
+  @include from(768px) {
+    grid-column: 1 / 3;
+  }
+
+  &:hover .teaserText {
+    opacity: 0.6;
+  }
+}
+
+.teaserText {
+  max-width: 24ch;
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  transition: opacity 200ms;
+}
+
+.cta {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+
+  @include from(768px) {
+    grid-column: 3 / -1;
+  }
+
+  &:hover .ctaText {
+    opacity: 0.6;
+  }
+}
+
+.ctaText {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  transition: opacity 200ms;
+}
+
+.grid {
+  @include ruled;
+  display: grid;
+  gap: var(--gutter);
+  padding-top: 16px;
+
+  @include from(768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.label {
+  @include label;
+  margin-bottom: 8px;
+}
+
+.copy {
+  @include label;
+  align-self: end;
+  justify-self: end;
+}

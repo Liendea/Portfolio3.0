@@ -1,0 +1,45 @@
+@use 'styles/mixins' as *;
+
+.grid {
+  @include page-padding;
+  display: grid;
+  gap: 80px var(--gutter);
+
+  // Equal columns, rows always aligned
+  @include from(768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.caption {
+  @include label;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+}
+
+.meta {
+  display: flex;
+  gap: 24px;
+}
+
+.muted {
+  opacity: 0.55;
+}

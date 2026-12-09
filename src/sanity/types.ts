@@ -80,6 +80,7 @@ export interface HomePage {
   heroIntro?: string
   heroImage?: SanityImage
   heroWordmark?: string
+  heroSequence?: { _key: string; word: string; image?: SanityImage; project?: string }[]
   aboutTeaser?: { text?: string; linkLabel?: string }
   labs?: { lab01?: string; lab02?: string }
   featuredProjects?: ProjectCard[]

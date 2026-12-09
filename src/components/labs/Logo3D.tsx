@@ -10,14 +10,14 @@ import {
 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
-import type { LogoMaterialId } from "@/components/labs/logoMaterials";
+import type { LogoMaterialId } from "@/components/labs/LogoLab/logoMaterials";
 
 /**
- * LB logo with swappable surfaces: metal, chrome, snow, green grass and glossy turquoise balloon.
+ * LB logo with swappable surfaces: chrome, snow, green grass, glittery pink gloss gel and gold foil balloon.
  *
- * Metal, chrome, snow (with icicles) and grass use the extruded shape built here. The balloon uses the inflated model
- * made in Blender (public/models/lb-soft.glb), loaded the first time one of them is picked;
- * until it has loaded the extruded shape is shown with the same material.
+ * Chrome, snow (with icicles) and grass use the extruded shape built here. Balloon and gloss use inflated
+ * models made in Blender (public/models/lb-soft.glb and public/models/lb-gloss.glb), each loaded the first time
+ * its surface is picked; until it has loaded the extruded shape is shown with the same material.
  * It auto-rotates; hovering eases the spin to a stop. Switching surface keeps the rotation
  * going and gives the logo a small "pop".
  */
@@ -34,9 +34,15 @@ const GRASS_LENGTH = 12; // in logo units (the logo is 280 wide) — medium-long
 const GRASS_WIDTH = 2.2; // blade width at the root, in logo units
 const GRASS_SEGMENTS = 6; // bends per blade (more = smoother curve)
 
-// Gloss: kawaii glossy gel
-const GLOSS_COLOR = "#f07fa3"; // candy pink
-const GLOSS_DEPTH = "#e86b93"; // deeper pink inside the gel, where it's thickest
+// Gloss: glittery pink nail-polish gel
+const GLOSS_COLOR = "#f4a6ba"; // light pink, same as the Blender material
+const GLOSS_DEPTH = "#e0708f"; // deeper pink that light picks up travelling through the gel
+const GLOSS_GLOW = "#ffd9e4"; // pale pink glow at the edges, where light shines through the thin gel
+const GLOSS_GLOW_STRENGTH = 0.35;
+const GLOSS_GLITTER_COLOR = "#fff3f7"; // near-white flakes with a hint of pink
+const GLOSS_GLITTER_STRENGTH = 2.5;
+const GLOSS_GLITTER_SCALE = 0.9; // flake cells per logo unit (the model is ~292 units wide)
+const GLOSS_GLITTER_DENSITY = 0.35; // share of cells that hold a flake
 
 // Shadow
 const LIGHT_POSITION: [number, number, number] = [3, 8, 5]; // high and in front: the shadow falls under and a little behind
@@ -52,9 +58,10 @@ const ICICLE_MAX_LENGTH = 38;
 const ICICLES_URL = "/models/icicles.glb";
 const ICICLES_MODEL_SCALE = 100;
 
-// Soft model (balloon + gloss)
+// Soft models (balloon + gloss)
 const SOFT_MODEL_URL = "/models/lb-soft.glb";
-const SOFT_MODEL_SIZE = 292; // width the model is scaled to, in logo units (a bit wider than the 272 ring — it's inflated)
+const GLOSS_MODEL_URL = "/models/lb-gloss.glb"; // gel logo with an inflated ring, made in Blender (blender/Lb_gloss.glb)
+const SOFT_MODEL_SIZE = 292; // width the models are scaled to, in logo units (a bit wider than the 272 ring — they're inflated)
 
 // SVG-style coordinates (y down, origin top-left) → centred, y up
 const p = (x: number, y: number) =>
@@ -167,14 +174,13 @@ function mergeSceneMeshes(scene: THREE.Object3D) {
   return merged;
 }
 
-function normaliseSoftModel(scene: THREE.Object3D) {
+function normaliseSoftModel(scene: THREE.Object3D, url: string) {
   const merged = mergeSceneMeshes(scene);
-  if (!merged)
-    throw new Error(`${SOFT_MODEL_URL} contains no mergeable meshes`);
+  if (!merged) throw new Error(`${url} contains no mergeable meshes`);
 
   merged.computeBoundingBox();
   const box = merged.boundingBox;
-  if (!box) throw new Error(`${SOFT_MODEL_URL} is empty`);
+  if (!box) throw new Error(`${url} is empty`);
   const centre = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   const scale = SOFT_MODEL_SIZE / Math.max(size.x, size.y);
@@ -184,29 +190,38 @@ function normaliseSoftModel(scene: THREE.Object3D) {
   return merged;
 }
 
-// Loaded once (never disposed: it lives as long as the page)
-let softModelPromise: Promise<THREE.BufferGeometry> | null = null;
-function loadSoftModel() {
-  softModelPromise ??= new GLTFLoader()
-    .loadAsync(SOFT_MODEL_URL)
-    .then((gltf) => normaliseSoftModel(gltf.scene));
-  return softModelPromise;
+// Each model is loaded once (never disposed: it lives as long as the page)
+const softModelPromises = new Map<string, Promise<THREE.BufferGeometry>>();
+function loadSoftModel(url: string) {
+  let promise = softModelPromises.get(url);
+  if (!promise) {
+    promise = new GLTFLoader()
+      .loadAsync(url)
+      .then((gltf) => normaliseSoftModel(gltf.scene, url));
+    softModelPromises.set(url, promise);
+  }
+  return promise;
 }
 
-/** The soft model once it has loaded (null until then, or if loading failed). Starts loading when `enabled`. */
-function useSoftModel(enabled: boolean) {
-  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
+/** The soft model at `url` once it has loaded (null until then, if loading failed, or when `url` is null). */
+function useSoftModel(url: string | null) {
+  const [loaded, setLoaded] = useState<{
+    url: string;
+    geometry: THREE.BufferGeometry;
+  } | null>(null);
+  const geometry = url && loaded?.url === url ? loaded.geometry : null;
+
   useEffect(() => {
-    if (!enabled || geometry) return;
+    if (!url || geometry) return;
     let cancelled = false;
-    loadSoftModel().then(
-      (loaded) => {
-        if (!cancelled) setGeometry(loaded);
+    loadSoftModel(url).then(
+      (model) => {
+        if (!cancelled) setLoaded({ url, geometry: model });
       },
       (error: unknown) => {
-        softModelPromise = null; // allow a retry next time the balloon is picked
+        softModelPromises.delete(url); // allow a retry next time this surface is picked
         console.warn(
-          `Could not load ${SOFT_MODEL_URL}, using the extruded logo instead`,
+          `Could not load ${url}, using the extruded logo instead`,
           error,
         );
       },
@@ -214,7 +229,7 @@ function useSoftModel(enabled: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [enabled, geometry]);
+  }, [url, geometry]);
   return geometry;
 }
 
@@ -229,6 +244,141 @@ function Environment() {
   }, [gl]);
   useEffect(() => () => env.dispose(), [env]);
   return <primitive object={env} attach="environment" />;
+}
+
+/**
+ * Studio of long softboxes, used as reflections for the gloss gel only. RoomEnvironment's boxy
+ * lamps give small blocky highlights; long strips give the stretched white highlights that
+ * make a glossy gel read as wet. Panel colours above 1 stay bright in the HDR render target.
+ */
+function buildSoftboxEnvironment(gl: THREE.WebGLRenderer) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#5a5052"); // dim warm room, so the gel never reflects black
+  const panel = new THREE.PlaneGeometry(1, 1);
+  const panels: {
+    position: [number, number, number];
+    size: [number, number];
+    intensity: number;
+  }[] = [
+    { position: [0, 6, 1], size: [10, 2.2], intensity: 4 }, // long strip overhead: highlights along the tops
+    { position: [-6, 1.5, 2], size: [1.6, 7], intensity: 2.5 }, // tall strips on the sides
+    { position: [6, 1.5, 2], size: [1.6, 7], intensity: 2.5 },
+    { position: [0, 1, 7], size: [6, 3], intensity: 1.6 }, // soft fill from the front
+    { position: [0, -5, 3], size: [8, 1.5], intensity: 0.6 }, // faint bounce from below
+  ];
+  const panelMaterials = panels.map(({ position, size, intensity }) => {
+    const material = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(1, 1, 1).multiplyScalar(intensity),
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(panel, material);
+    mesh.position.set(...position);
+    mesh.scale.set(size[0], size[1], 1);
+    mesh.lookAt(0, 0, 0);
+    scene.add(mesh);
+    return material;
+  });
+
+  const pmrem = new THREE.PMREMGenerator(gl);
+  const texture = pmrem.fromScene(scene, 0.02).texture;
+  pmrem.dispose();
+  panel.dispose();
+  panelMaterials.forEach((material) => material.dispose());
+  return texture;
+}
+
+// Gel shader additions: a pale glow at grazing angles (stands in for light scattering inside the
+// gel, which MeshPhysicalMaterial can't do) and glitter flakes that catch the light as the logo spins.
+const gelVertexHead = /* glsl */ `
+#include <common>
+varying vec3 vGlitterPos;
+`;
+const gelVertexBody = /* glsl */ `
+#include <begin_vertex>
+vGlitterPos = transformed;
+`;
+const gelFragmentHead = /* glsl */ `
+#include <common>
+varying vec3 vGlitterPos;
+uniform vec3 uGlowColor;
+uniform float uGlowStrength;
+uniform vec3 uGlitterColor;
+uniform float uGlitterStrength;
+uniform float uGlitterScale;
+uniform float uGlitterDensity;
+
+vec3 gelHash3(vec3 p) {
+  p = vec3(
+    dot(p, vec3(127.1, 311.7, 74.7)),
+    dot(p, vec3(269.5, 183.3, 246.1)),
+    dot(p, vec3(113.5, 271.9, 124.6))
+  );
+  return fract(sin(p) * 43758.5453123);
+}
+`;
+const gelFragmentBody = /* glsl */ `
+{
+  vec3 toCamera = normalize(vViewPosition);
+
+  // Edge glow: strongest where the surface turns away from the camera and the gel is thinnest
+  float rim = pow(1.0 - saturate(dot(normal, toCamera)), 2.5);
+  outgoingLight += uGlowColor * rim * uGlowStrength;
+
+  // Glitter: one round flake in some cells of a 3D grid fixed to the model, each tilted at random,
+  // so different flakes flash as the logo turns. The light comes from above and in front (view space).
+  vec3 p = vGlitterPos * uGlitterScale;
+  vec3 cell = floor(p);
+  vec3 rnd = gelHash3(cell);
+  float isFlake = step(1.0 - uGlitterDensity, rnd.x);
+  float flakeShape = 1.0 - smoothstep(0.18, 0.32, length(fract(p) - 0.5));
+  vec3 tilt = gelHash3(cell + 17.0) * 2.0 - 1.0;
+  vec3 flakeNormal = normalize(normal + tilt * 0.7);
+  vec3 halfDir = normalize(normalize(vec3(0.35, 0.75, 0.55)) + toCamera);
+  float glint = pow(saturate(dot(flakeNormal, halfDir)), 400.0);
+  outgoingLight += uGlitterColor * glint * isFlake * flakeShape * uGlitterStrength;
+}
+#include <opaque_fragment>
+`;
+
+/**
+ * Glossy pink gel: a light pink body under a mirror-smooth clearcoat, partly see-through
+ * (transmission, tinted deeper pink by attenuation), with an edge glow and glitter added in the shader.
+ */
+function createGelMaterial(envMap: THREE.Texture) {
+  const material = new THREE.MeshPhysicalMaterial({
+    color: GLOSS_COLOR,
+    roughness: 0.1, // smooth under the coat too, so it reads wet rather than plastic
+    metalness: 0,
+    transmission: 0.4,
+    thickness: 40, // logo units — the model is scaled with the rest of the logo
+    attenuationColor: new THREE.Color(GLOSS_DEPTH),
+    // world units: the logo group is scaled ~0.012, so 40 logo units of gel ≈ 0.5 — light
+    // crossing the thick parts turns noticeably deeper pink, thin edges stay light
+    attenuationDistance: 0.6,
+    ior: 1.45,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    envMap, // its own softbox studio rather than the shared room environment
+    envMapIntensity: 1.3,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uGlowColor = { value: new THREE.Color(GLOSS_GLOW) };
+    shader.uniforms.uGlowStrength = { value: GLOSS_GLOW_STRENGTH };
+    shader.uniforms.uGlitterColor = {
+      value: new THREE.Color(GLOSS_GLITTER_COLOR),
+    };
+    shader.uniforms.uGlitterStrength = { value: GLOSS_GLITTER_STRENGTH };
+    shader.uniforms.uGlitterScale = { value: GLOSS_GLITTER_SCALE };
+    shader.uniforms.uGlitterDensity = { value: GLOSS_GLITTER_DENSITY };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", gelVertexHead)
+      .replace("#include <begin_vertex>", gelVertexBody);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", gelFragmentHead)
+      .replace("#include <opaque_fragment>", gelFragmentBody);
+  };
+  material.customProgramCacheKey = () => "gloss-gel";
+  return material;
 }
 
 // Small seeded random generator, so the grass looks the same every time
@@ -811,17 +961,17 @@ function Logo({
   const viewport = useThree((state) => state.viewport);
 
   const geometry = useMemo(() => buildLogoGeometry(), []);
-  const soft = useSoftModel(surface === "balloon" || surface === "gloss");
+  const soft = useSoftModel(
+    surface === "gloss"
+      ? GLOSS_MODEL_URL
+      : surface === "balloon"
+        ? SOFT_MODEL_URL
+        : null,
+  );
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const materials = useMemo(
     () => ({
-      metal: new THREE.MeshStandardMaterial({
-        color: "#2b2b2b",
-        metalness: 1,
-        roughness: 0.32,
-        envMapIntensity: 1.1,
-      }),
       chrome: new THREE.MeshStandardMaterial({
         color: "#f2f2f2",
         metalness: 1,
@@ -843,22 +993,6 @@ function Logo({
         fragmentShader: snowFragment,
         uniforms: snowUniforms,
       }),
-      // Glossy gel, like a kawaii 3D letter: a saturated candy-pink body under a mirror-smooth
-      // clearcoat that picks up the bright studio reflections as crisp white highlights.
-      // A touch of transmission makes it glow softly like gel without washing the colour out.
-      gloss: new THREE.MeshPhysicalMaterial({
-        color: GLOSS_COLOR,
-        roughness: 0.28,
-        metalness: 0,
-        transmission: 0.08,
-        thickness: 40,
-        attenuationColor: new THREE.Color(GLOSS_DEPTH),
-        attenuationDistance: 40,
-        ior: 1.45,
-        clearcoat: 1,
-        clearcoatRoughness: 0.02,
-        envMapIntensity: 0.9,
-      }),
       // darkbrownground under the grass, so no gaps show through between the blades
       soil: new THREE.MeshStandardMaterial({ color: "#1b0d02", roughness: 1 }),
     }),
@@ -868,6 +1002,16 @@ function Logo({
     () => () => Object.values(materials).forEach((m) => m.dispose()),
     [materials],
   );
+
+  // The gloss gel reflects its own softbox studio instead of the shared room environment
+  const gl = useThree((state) => state.gl);
+  const glossEnvironment = useMemo(() => buildSoftboxEnvironment(gl), [gl]);
+  const glossMaterial = useMemo(
+    () => createGelMaterial(glossEnvironment),
+    [glossEnvironment],
+  );
+  useEffect(() => () => glossEnvironment.dispose(), [glossEnvironment]);
+  useEffect(() => () => glossMaterial.dispose(), [glossMaterial]);
 
   // Fit the logo to ~52 % of the shorter side
   const scale = (Math.min(viewport.width, viewport.height) * 0.52) / SIZE;
@@ -920,7 +1064,7 @@ function Logo({
             {surface === "gloss" && (
               <mesh
                 geometry={soft ?? geometry}
-                material={materials.gloss}
+                material={glossMaterial}
                 castShadow
               />
             )}
@@ -941,10 +1085,10 @@ function Logo({
                 <Icicles surface={geometry} />
               </>
             )}
-            {(surface === "metal" || surface === "chrome") && (
+            {surface === "chrome" && (
               <mesh
                 geometry={geometry}
-                material={materials[surface]}
+                material={materials.chrome}
                 castShadow
               />
             )}

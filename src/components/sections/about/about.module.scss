@@ -1,0 +1,124 @@
+@use 'styles/mixins' as *;
+
+.body {
+  @include page-padding;
+}
+
+.label {
+  @include label;
+  font-weight: 400;
+}
+
+.positioning {
+  display: grid;
+  gap: var(--gutter);
+  padding-bottom: 160px;
+
+  @include from(768px) {
+    grid-template-columns: 1fr 3fr;
+  }
+}
+
+.portrait img {
+  width: 100%;
+  height: auto;
+}
+
+.positioningText {
+  grid-column: -2 / -1;
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.row,
+.metaRow {
+  @include ruled;
+  display: grid;
+  gap: var(--gutter);
+  padding-block: 16px 24px;
+
+  @include from(768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.metaRow {
+  padding-block: 14px;
+}
+
+.roles {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.ctas {
+  @include ruled;
+  display: grid;
+  gap: 16px;
+  padding-block: 24px 160px;
+
+  @include from(768px) {
+    grid-template-columns: repeat(4, 1fr);
+
+    > :first-child {
+      grid-column: 3;
+    }
+  }
+}
+
+.pill {
+  @include label;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+}
+
+
+// Laid out like "Looking for roles": label in the left column, level with the first
+// group title on the right. Groups are separated by space, not rules.
+.techGroups {
+  display: grid;
+  gap: 32px;
+}
+
+.techTitle {
+  @include label;
+  font-weight: 700;
+}
+
+.techItems {
+  font-size: 16px; // same as body text
+  line-height: 1.4;
+}
+
+.sep {
+  opacity: 0.25;
+}
+
+.lab {
+  @include ruled;
+  position: relative;
+  margin-block: 160px;
+}
+
+.labBoard {
+  margin-top: 24px;
+}
+
+.labCaption {
+  position: relative; // above the canvas
+  display: block;
+  padding-top: 14px;
+}
+
+.story {
+  max-width: 60ch;
+
+  p + p {
+    margin-top: 1em;
+  }
+}

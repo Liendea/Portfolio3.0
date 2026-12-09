@@ -1,0 +1,41 @@
+@use 'styles/mixins' as *;
+
+.section {
+  padding-block: 120px;
+}
+
+.sectionHead {
+  @include page-padding;
+  @include label;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 40px;
+
+  h2 {
+    font: inherit;
+  }
+}
+
+.lab {
+  @include page-padding;
+  min-height: 70svh;
+}
+
+.labLabel {
+  @include ruled;
+  @include label;
+  position: relative; // above the canvas
+  padding-top: 14px;
+}
+
+// A lab that fills its section with a canvas (LAB 01 contour field)
+.labInteractive {
+  position: relative;
+  height: 75svh;
+  min-height: 480px;
+  overflow: hidden;
+}
+
+.labCrosshair {
+  cursor: crosshair;
+}

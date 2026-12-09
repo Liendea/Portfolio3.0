@@ -9,6 +9,26 @@ export const homePage = defineType({
     defineField({ name: 'heroRole', type: 'string', initialValue: 'Design engineer', description: 'Hero title, line 2' }),
     defineField({ name: 'heroIntro', type: 'text', rows: 4, description: 'Small text under the hero title — one short line per row (about 4 rows)' }),
     defineField({ name: 'heroImage', type: 'imageWithAlt', description: 'Portrait that grows between the title and intro, then expands to full bleed' }),
+    defineField({
+      name: 'heroSequence',
+      title: 'Hero sequence',
+      type: 'array',
+      validation: (r) => r.max(4),
+      description:
+        'Full-bleed images the hero scrolls through after the photo has grown. Each one highlights a word or phrase from the intro text (e.g. useful / clear / a little playful). Shown in black and white.',
+      of: [
+        {
+          type: 'object',
+          name: 'heroSlide',
+          fields: [
+            defineField({ name: 'word', type: 'string', validation: (r) => r.required(), description: 'Exactly as written in the intro text, e.g. "a little playful"' }),
+            defineField({ name: 'image', type: 'imageWithAlt', validation: (r) => r.required() }),
+            defineField({ name: 'project', type: 'reference', to: [{ type: 'project' }], description: 'Shown as the label in the corner' }),
+          ],
+          preview: { select: { title: 'word', subtitle: 'project.title', media: 'image' } },
+        },
+      ],
+    }),
     defineField({ name: 'heroWordmark', type: 'string', initialValue: 'Linda', description: 'Big white text across the top of the full-bleed hero photo' }),
     defineField({
       name: 'featuredProjects',

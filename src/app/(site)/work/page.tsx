@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { PageHeading } from '@/components/PageHeading'
-import { ProjectGrid } from '@/components/ProjectCard'
+import { PageHeading } from '@/components/ui/PageHeading/PageHeading'
+import { ProjectGrid } from '@/components/ui/ProjectCard/ProjectCard'
 import { getProjects } from '@/sanity/lib/data'
 
 export const metadata: Metadata = { title: 'Work' }

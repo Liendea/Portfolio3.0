@@ -17,6 +17,7 @@ const projectCard = `_id, title, "slug": slug.current, year, disciplines, coverI
 
 export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
   heroName, heroRole, heroIntro, heroWordmark, heroImage${image}, aboutTeaser, labs,
+  heroSequence[]{_key, word, image${image}, "project": project->title},
   featuredProjects[]->{${projectCard}}
 }`)
 

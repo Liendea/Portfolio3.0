@@ -1,0 +1,210 @@
+@use 'styles/mixins' as *;
+
+.hero {
+  --gap0: 4.5svh; // half the gap between title and intro before the photo pushes them apart
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+// Centred in the viewport; GSAP moves it from here to the nav logo
+.mover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  will-change: transform;
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  // Hidden until GSAP runs the intro, so there's no flash of the full-size logo
+  opacity: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// Title sits just above the centre line, intro just below; the photo grows on the line
+// between them and GSAP pushes them apart.
+.title,
+.sub {
+  @include page-padding;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.title {
+  bottom: 50%;
+  margin-bottom: var(--gap0);
+  font-size: clamp(40px, 6.4vw, 120px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.sub {
+  top: 50%;
+  margin-top: var(--gap0);
+  font-size: clamp(11px, 0.95vw, 15px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+// Vertical rule on the centre line, in the gap between title and intro
+.divider {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 1px;
+  height: calc(var(--gap0) * 1.2);
+  margin: calc(var(--gap0) * -0.6) 0 0 -0.5px;
+  background: var(--ink);
+  transform: scaleY(0); // drawn in by GSAP with the text — no flash
+  transform-origin: top;
+}
+
+.line {
+  display: flex;
+  justify-content: center;
+  column-gap: 0.24em;
+}
+
+// Clips only the bottom edge (where the words rise from), so tight tracking and the
+// sub-1 line-height never shave the sides or tops of the letters
+.mask {
+  display: block;
+  clip-path: inset(-0.3em -0.3em 0 -0.3em);
+}
+
+.word {
+  display: block;
+  transform: translateY(110%); // hidden until GSAP reveals it — no flash
+  will-change: transform;
+}
+
+// Grows from nothing at the centre to a small portrait, then to full bleed (GSAP sizes it)
+.photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.photoInner {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+// Sequence images: stacked, black and white; GSAP fades each one in over the last
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+
+  &:first-child {
+    opacity: 1;
+  }
+
+  img {
+    filter: grayscale(1) contrast(1.1) brightness(0.72);
+  }
+}
+
+// Darkens the bottom so the caption reads on any image
+.shade {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.75));
+  opacity: 0;
+  pointer-events: none;
+}
+
+// The intro sentence, large in the bottom-left corner over the full-bleed images
+.caption {
+  @include page-padding;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gutter);
+  color: #fff; // always on the photo
+  visibility: hidden; // GSAP shows it
+  pointer-events: none;
+}
+
+.captionText {
+  max-width: min(68vw, 1150px);
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 3.7vw, 64px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.32);
+  will-change: transform;
+}
+
+// Highlighted word: white, at the same dim level until its image is on screen
+.mark {
+  color: #fff;
+  opacity: 0.32;
+}
+
+.captionMeta {
+  display: grid;
+  flex: none;
+  text-align: right;
+}
+
+.metaItem {
+  @include label;
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 8px;
+  opacity: 0;
+
+  &:first-child {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo {
+    opacity: 1;
+  }
+
+  .title .word,
+  .sub .word,
+  .divider {
+    transform: none;
+  }
+}
