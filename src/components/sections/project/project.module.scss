@@ -40,9 +40,22 @@
   }
 }
 
+// Label left, value right — one line at every width
 .metaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   padding-block: 14px;
   font-size: 14px;
+
+  > dt {
+    flex-shrink: 0;
+  }
+
+  > dd {
+    min-width: 0;
+    text-align: right;
+  }
 }
 
 .meta {
