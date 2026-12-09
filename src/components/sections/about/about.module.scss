@@ -43,8 +43,21 @@
   }
 }
 
+// Label left, value right — one line at every width (same as the project meta)
 .metaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   padding-block: 14px;
+
+  > :first-child {
+    flex-shrink: 0;
+  }
+
+  > :last-child {
+    min-width: 0;
+    text-align: right;
+  }
 }
 
 .roles {
