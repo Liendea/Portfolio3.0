@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { Link as NavItem } from '@/sanity/types'
 import { useMenu } from '@/components/layout/Menu/MenuProvider'
+import { ThemeToggle } from '@/components/layout/Menu/ThemeToggle'
 import styles from '@/components/layout/Menu/Menu.module.scss'
 
 type Props = {
@@ -53,12 +54,15 @@ export function MenuPanel({ items, email, socials = [] }: Props) {
 
   return (
     <div ref={panel} id="site-menu" className={styles.panel} data-open={open || undefined} inert={!open}>
-      <button ref={closeButton} type="button" className={styles.close} onClick={closeMenu}>
-        Close
-        <svg className={styles.closeIcon} viewBox="0 0 18 18" aria-hidden>
-          <path d="M2 2L16 16M16 2L2 16" />
-        </svg>
-      </button>
+      <div className={styles.panelTop}>
+        <ThemeToggle className={styles.panelToggle} />
+        <button ref={closeButton} type="button" className={styles.close} onClick={closeMenu}>
+          Close
+          <svg className={styles.closeIcon} viewBox="0 0 18 18" aria-hidden>
+            <path d="M2 2L16 16M16 2L2 16" />
+          </svg>
+        </button>
+      </div>
 
       <nav aria-label="Main">
         <ul className={styles.links}>

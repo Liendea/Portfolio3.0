@@ -1,0 +1,67 @@
+@use 'styles/tokens' as *;
+
+// Pill track with two cells (sun | moon); the knob slides behind the active icon.
+.toggle {
+  --toggle-h: 44px;
+  --toggle-fg: currentColor;
+  --toggle-line: color-mix(in srgb, currentColor 40%, transparent);
+  --toggle-bg: transparent;
+  --toggle-contrast: var(--bg);
+  --pad: 3px;
+  --knob: calc(var(--toggle-h) - var(--pad) * 2 - 2px);
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  width: calc(var(--knob) * 2 + var(--pad) * 2 + 2px);
+  height: var(--toggle-h);
+  padding: var(--pad);
+  border: 1px solid var(--toggle-line);
+  border-radius: 999px;
+  background: var(--toggle-bg);
+  color: var(--toggle-fg);
+  transition:
+    border-color 200ms,
+    background-color 200ms;
+
+  &:hover {
+    border-color: var(--toggle-fg);
+  }
+}
+
+.knob {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--knob);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--toggle-fg);
+  transition: transform 350ms $ease-out;
+
+  [aria-checked='true'] > & {
+    transform: translateX(100%);
+  }
+}
+
+.icon {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition:
+    color 250ms,
+    opacity 250ms;
+
+  &[data-active] {
+    color: var(--toggle-contrast);
+    opacity: 1;
+  }
+}

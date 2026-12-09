@@ -12,15 +12,23 @@ export function getTheme(): Theme {
 }
 
 export function setTheme(theme: Theme) {
-  const root = document.documentElement
-  if (theme === 'dark') root.dataset.theme = 'dark'
-  else delete root.dataset.theme
-  try {
-    localStorage.setItem(THEME_KEY, theme)
-  } catch {
-    // private mode etc. — the choice just isn't remembered
+  const apply = () => {
+    const root = document.documentElement
+    if (theme === 'dark') root.dataset.theme = 'dark'
+    else delete root.dataset.theme
+    try {
+      localStorage.setItem(THEME_KEY, theme)
+    } catch {
+      // private mode etc. — the choice just isn't remembered
+    }
+    window.dispatchEvent(new Event(EVENT))
   }
-  window.dispatchEvent(new Event(EVENT))
+
+  // Cross-fade the whole page (photos, canvases and the 3D logo included) with a view
+  // transition, 1 s (duration in globals.scss). Browsers without it, or visitors who prefer reduced motion, get an instant swap.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduce || typeof document.startViewTransition !== 'function') apply()
+  else document.startViewTransition(apply)
 }
 
 export function subscribeTheme(onChange: () => void) {

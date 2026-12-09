@@ -145,3 +145,10 @@ body:has([data-hero-intro]):not(
     scroll-behavior: auto !important;
   }
 }
+
+// Theme switch: cross-fade between light and dark (see setTheme in Menu/theme.ts)
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 1s;
+  animation-timing-function: ease-in-out;
+}

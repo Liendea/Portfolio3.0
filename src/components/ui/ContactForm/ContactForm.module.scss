@@ -111,3 +111,16 @@
   background: var(--ink);
   color: var(--bg);
 }
+
+.error {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

@@ -62,11 +62,14 @@ export function ChalkBoard({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(el.offsetWidth * dpr);
       const h = Math.round(el.offsetHeight * dpr);
+      // Hidden (e.g. the page is kept in the background after navigating):
+      // keep the bitmap and the drawing as they are
+      if (w === 0 || h === 0) return;
       if (w === el.width && h === el.height) return;
       const copy = document.createElement("canvas");
       copy.width = el.width;
       copy.height = el.height;
-      copy.getContext("2d")?.drawImage(el, 0, 0);
+      if (copy.width && copy.height) copy.getContext("2d")?.drawImage(el, 0, 0);
       el.width = w;
       el.height = h;
       const ctx = el.getContext("2d");

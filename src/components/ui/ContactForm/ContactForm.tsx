@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormStep } from '@/sanity/types'
 import styles from '@/components/ui/ContactForm/ContactForm.module.scss'
 
@@ -8,12 +8,16 @@ type Props = { steps: FormStep[]; successHeading?: string; successText?: string 
 
 /**
  * Multi-step form. Steps come from Sanity (Contact page → Form steps).
- * TODO: wire `onSubmit` to the existing email logic from portfolio 2.1.
+ * The last step posts every answer (with its question) to /api/contact, which emails
+ * them via Resend — reply-to is set to the email answer, if there is one.
  */
 export function ContactForm({ steps, successHeading, successText }: Props) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const honeypot = useRef<HTMLInputElement>(null)
 
   if (!steps.length) return <p className={styles.empty}>Add form steps in the Studio (Contact page).</p>
   if (sent)
@@ -30,10 +34,32 @@ export function ContactForm({ steps, successHeading, successText }: Props) {
   const isLast = index === steps.length - 1
   const set = (v: string) => setAnswers((a) => ({ ...a, [step.key]: v }))
 
+  const submit = async () => {
+    setSending(true)
+    setError('')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          answers: steps.map((s) => ({ question: s.question, answer: answers[s.key] ?? '', type: s.inputType })),
+          website: honeypot.current?.value ?? '',
+        }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) throw new Error(data.error ?? "Couldn't send. Try again.")
+      setSent(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't send. Try again.")
+    } finally {
+      setSending(false)
+    }
+  }
+
   const next = () => {
-    if (!canContinue) return
+    if (!canContinue || sending) return
     if (isLast) {
-      setSent(true) // TODO: send `answers`
+      void submit()
       return
     }
     setIndex((i) => i + 1)
@@ -84,14 +110,22 @@ export function ContactForm({ steps, successHeading, successText }: Props) {
         )}
       </fieldset>
 
+      {/* Honeypot — hidden from people, bots fill it in */}
+      <input ref={honeypot} className={styles.honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden />
+
       <div className={styles.buttons}>
-        <button type="button" className={styles.pill} disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
+        <button type="button" className={styles.pill} disabled={index === 0 || sending} onClick={() => setIndex((i) => i - 1)}>
           ← Back
         </button>
-        <button type="submit" className={`${styles.pill} ${styles.primary}`} disabled={!canContinue}>
-          {isLast ? 'Send' : 'Next'} →
+        <button type="submit" className={`${styles.pill} ${styles.primary}`} disabled={!canContinue || sending}>
+          {isLast ? (sending ? 'Sending…' : 'Send') : 'Next'} →
         </button>
       </div>
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
     </form>
   )
 }
