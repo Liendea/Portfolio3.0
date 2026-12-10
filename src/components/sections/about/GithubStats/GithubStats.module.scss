@@ -1,52 +1,78 @@
+@use 'styles/tokens' as *;
 @use 'styles/mixins' as *;
 
-// Lined layout to match the rest of the About page: mono labels, rules between rows,
-// monochrome bars in the ink colour.
-// Follows straight on from Tech stack on the About page (its own top rule divides them)
+// About layout "A – Index": one rule on top, total + languages side by side, calendar below
 .stats {
-  margin-bottom: 160px;
+  @include ruled;
+  margin-top: 80px;
+  padding-top: 16px;
+
+  @include from($bp-tablet) {
+    margin-top: 120px;
+  }
 }
 
 .label {
   @include label;
 }
 
-// Same two-column grid as the other About rows: label left, content in the right column
-.contributions,
-.languages {
-  @include ruled;
-  display: grid;
-  column-gap: var(--gutter);
-  padding-top: 16px;
-
-  // Label → content gap matches the other rows (var(--gutter)): below the label on
-  // mobile, between the columns on desktop
-  > :first-child {
-    margin-bottom: var(--gutter);
-  }
-
-  @include from(768px) {
-    grid-template-columns: 1fr 1fr;
-
-    > :first-child {
-      margin-bottom: 0;
-    }
-
-    > :not(:first-child) {
-      grid-column: 2;
-    }
-  }
+.muted {
+  opacity: 0.6;
 }
 
-.contributions {
-  padding-bottom: 40px;
+// Same 1fr / 3fr split as the other About rows
+.summary {
+  display: grid;
+  gap: var(--gutter);
+
+  @include from($bp-tablet) {
+    grid-template-columns: 1fr 3fr;
+  }
 }
 
 .bigNumber {
-  font-size: clamp(96px, 16vw, 280px);
-  line-height: 0.9;
-  letter-spacing: -0.06em;
+  font-size: clamp(80px, 10vw, 160px);
+  line-height: 1;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+}
+
+.languages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @include from($bp-tablet) {
+    padding-top: 24px;
+  }
+}
+
+// Name | bar | percentage on one line
+.language {
+  display: grid;
+  grid-template-columns: 110px 1fr 56px;
+  align-items: center;
+  gap: 16px;
+  padding-block: 4px;
+  font-size: 14px;
+
+  > :last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.track {
+  height: 4px;
+  // Ink-tinted, so it is a dark grey track in dark mode (filled by the light ink bar)
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left center;
 }
 
 // Contribution calendar — GitHub's grid, in ink instead of green
@@ -69,8 +95,9 @@
   border-radius: 2px;
   background: var(--ink);
 
+  // Empty days: faint ink tint — light grey on beige, dark grey on the dark theme
   &[data-level='0'] {
-    background: rgba(0, 0, 0, 0.06);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
   &[data-level='1'] {
     opacity: 0.25;
@@ -100,34 +127,4 @@
   .label:last-child {
     margin-left: 4px;
   }
-}
-
-
-
-.language {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  row-gap: 10px;
-  padding-bottom: 28px;
-}
-
-.percentage {
-  font-size: clamp(28px, 3vw, 40px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.track {
-  grid-column: 1 / -1;
-  height: 6px;
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.bar {
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  transform-origin: left center;
 }

@@ -1,0 +1,97 @@
+@use 'styles/tokens' as *;
+@use 'styles/mixins' as *;
+
+// Desktop with motion: quotes stacked in one cell, swapped by the pinned scroll (Testimonials.tsx).
+// Otherwise (mobile / reduced motion): a horizontal swipe carousel.
+$stacked: '(min-width: #{$bp-tablet}) and (prefers-reduced-motion: no-preference)';
+
+.section {
+  @include page-padding;
+  margin-top: 80px;
+}
+
+.pin {
+  @include ruled;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-block: 16px 80px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.label {
+  @include label;
+}
+
+.track {
+  display: flex;
+  gap: 16px;
+  margin-inline: calc(var(--margin) * -1);
+  padding-inline: var(--margin);
+  scroll-padding-inline: var(--margin);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media #{$stacked} {
+    display: grid;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+.slide {
+  display: flex;
+  flex: 0 0 85%;
+  flex-direction: column;
+  gap: 32px;
+  margin: 0;
+  scroll-snap-align: start;
+
+  @include from($bp-tablet) {
+    flex-basis: 70%;
+  }
+
+  @media #{$stacked} {
+    grid-area: 1 / 1;
+
+    // Hidden until GSAP brings them in (avoids a flash of stacked quotes before hydration)
+    &:not(:first-child) {
+      visibility: hidden;
+    }
+  }
+}
+
+.quote {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(24px, 3.7vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.progress {
+  display: flex;
+  gap: 8px;
+}
+
+.segment {
+  flex: 1;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.15;
+  transition: opacity 0.3s;
+
+  &[data-active] {
+    opacity: 1;
+  }
+}

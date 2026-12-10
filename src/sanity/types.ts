@@ -53,6 +53,15 @@ export interface ProjectCard {
   coverImage?: SanityImage
 }
 
+export interface Testimonial {
+  _id: string
+  quote: string
+  name: string
+  role?: string
+  company?: string
+  photo?: SanityImage
+}
+
 export interface GalleryRow {
   _key: string
   layout: 'full' | 'half'
@@ -71,6 +80,7 @@ export interface Project extends ProjectCard {
   gallery?: GalleryRow[]
   statement?: { label?: string; text?: string }
   designToCode?: { design?: SanityMedia[]; build?: SanityMedia[] }
+  testimonial?: Testimonial | null
   next?: ProjectCard | null
 }
 
@@ -84,6 +94,7 @@ export interface HomePage {
   aboutTeaser?: { text?: string; linkLabel?: string }
   labs?: { lab01?: string; lab02?: string }
   featuredProjects?: ProjectCard[]
+  testimonials?: Testimonial[]
 }
 
 export interface AboutPage {

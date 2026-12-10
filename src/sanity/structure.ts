@@ -12,6 +12,10 @@ export const structure: StructureResolver = (S) =>
         .title('Projects')
         .schemaType('project')
         .child(S.documentTypeList('project').title('Projects').defaultOrdering([{ field: 'order', direction: 'asc' }])),
+      S.listItem()
+        .title('Testimonials')
+        .schemaType('testimonial')
+        .child(S.documentTypeList('testimonial').title('Testimonials').defaultOrdering([{ field: 'order', direction: 'asc' }])),
       singleton(S, 'aboutPage', 'About page'),
       singleton(S, 'contactPage', 'Contact page'),
       S.divider(),

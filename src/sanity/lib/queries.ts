@@ -13,12 +13,15 @@ const media = `{
   _type != "videoWithPoster" => ${image}
 }`
 
+const testimonial = `_id, quote, name, role, company, photo${image}`
+
 const projectCard = `_id, title, "slug": slug.current, year, disciplines, scope, coverImage${image}`
 
 export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
   heroName, heroRole, heroIntro, heroWordmark, heroImage${image}, aboutTeaser, labs,
   heroSequence[]{_key, word, image${image}, "project": project->title},
-  featuredProjects[]->{${projectCard}}
+  featuredProjects[]->{${projectCard}},
+  "testimonials": *[_type == "testimonial" && showOnHome == true] | order(order asc){${testimonial}}
 }`)
 
 export const projectsQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(order asc, year desc){${projectCard}}`)
@@ -30,6 +33,7 @@ export const projectQuery = defineQuery(`*[_type == "project" && slug.current ==
   heroImage${image},
   gallery[]{_key, layout, images[]${media}},
   statement, designToCode{design[]${media}, build[]${media}},
+  "testimonial": *[_type == "testimonial" && project._ref == ^._id] | order(order asc)[0]{${testimonial}},
   "next": coalesce(
     *[_type == "project" && defined(slug.current) && order > ^.order] | order(order asc)[0]{${projectCard}},
     *[_type == "project" && defined(slug.current)] | order(order asc)[0]{${projectCard}}

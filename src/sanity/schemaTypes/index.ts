@@ -10,6 +10,7 @@ import { contactPage } from '@/sanity/schemaTypes/contactPage'
 import { homePage } from '@/sanity/schemaTypes/homePage'
 import { project } from '@/sanity/schemaTypes/project'
 import { siteSettings } from '@/sanity/schemaTypes/siteSettings'
+import { testimonial } from '@/sanity/schemaTypes/testimonial'
 
 export const singletonTypes = new Set(['siteSettings', 'homePage', 'aboutPage', 'contactPage'])
 
@@ -20,6 +21,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   aboutPage,
   contactPage,
   project,
+  testimonial,
   // objects
   imageWithAlt,
   videoWithPoster,

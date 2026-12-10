@@ -1,4 +1,26 @@
+@use 'styles/tokens' as *;
 @use 'styles/mixins' as *;
+
+// Layout "A – Index": one thin rule per section (not per row), 120px between sections
+@mixin section {
+  @include ruled;
+  margin-top: 80px;
+  padding-top: 16px;
+
+  @include from($bp-tablet) {
+    margin-top: 120px;
+  }
+}
+
+// Label in the narrow left column, content in the wide right column
+@mixin label-grid {
+  display: grid;
+  gap: var(--gutter);
+
+  @include from($bp-tablet) {
+    grid-template-columns: 1fr 3fr;
+  }
+}
 
 .body {
   @include page-padding;
@@ -9,75 +31,111 @@
   font-weight: 400;
 }
 
-.positioning {
-  display: grid;
-  gap: var(--gutter);
-  padding-bottom: 160px;
+.muted {
+  opacity: 0.6;
+}
 
-  @include from(768px) {
-    grid-template-columns: 1fr 3fr;
+// ---------- Intro: portrait + positioning + looking for ----------
+
+.intro {
+  @include label-grid;
+
+  @include from($bp-tablet) {
+    padding-top: 56px;
   }
 }
 
 .portrait img {
+  display: block; // no inline gap under the image, so the bottoms line up exactly
   width: 100%;
   height: auto;
 }
 
-.positioningText {
+.introContent {
   grid-column: -2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.positioningText {
   font-size: clamp(28px, 3.4vw, 48px);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
-.row,
-.metaRow {
-  @include ruled;
-  display: grid;
-  gap: var(--gutter);
-  padding-block: 16px 24px;
+.lookingFor {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
 
-  @include from(768px) {
-    grid-template-columns: 1fr 1fr;
+  // Desktop: push the block down so the buttons end level with the bottom of the portrait
+  // (the text column stretches to the row height). If the text is taller, the 48px gap stays.
+  @include from($bp-tablet) {
+    margin-top: auto;
   }
 }
 
-// Label left, value right — one line at every width (same as the project meta)
-.metaRow {
+// Roles on one line, separated by faint dots
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: clamp(14px, 1.5vw, 20px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+
+  li:not(:last-child)::after {
+    content: '·';
+    margin-inline: 0.5em;
+    opacity: 0.25;
+  }
+}
+
+// Mobile: label left, value right on one line. Desktop: three columns, label above value
+.meta {
+  display: grid;
+  gap: 12px;
+
+  @include from($bp-tablet) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gutter);
+  }
+}
+
+.metaItem {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding-block: 14px;
+  gap: 16px;
 
-  > :first-child {
-    flex-shrink: 0;
-  }
-
-  > :last-child {
+  dd {
     min-width: 0;
     text-align: right;
   }
-}
 
-.roles {
-  font-size: clamp(28px, 3vw, 40px);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  @include from($bp-tablet) {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 6px;
+
+    dd {
+      text-align: left;
+      font-size: clamp(14px, 1.5vw, 20px);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+  }
 }
 
 .ctas {
-  @include ruled;
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
-  padding-block: 24px 160px;
 
-  @include from(768px) {
-    grid-template-columns: repeat(4, 1fr);
-
-    > :first-child {
-      grid-column: 3;
-    }
+  @include from($bp-tablet) {
+    display: flex;
   }
 }
 
@@ -88,34 +146,72 @@
   height: 44px;
   border: 1px solid var(--ink);
   border-radius: 999px;
+
+  @include from($bp-tablet) {
+    width: 240px;
+  }
 }
 
+// ---------- Rows: label left, content right (tech stack, GitHub fallback) ----------
 
-// Laid out like "Looking for roles": label in the left column, level with the first
-// group title on the right. Groups are separated by space, not rules.
+.row {
+  @include section;
+  @include label-grid;
+}
+
 .techGroups {
   display: grid;
-  gap: 32px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px var(--gutter);
+
+  @include from($bp-tablet) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  @include from($bp-desktop) {
+    grid-template-columns: repeat(5, 1fr);
+  }
 }
 
 .techTitle {
   @include label;
   font-weight: 700;
+  margin-bottom: 12px;
 }
 
 .techItems {
   font-size: 16px; // same as body text
-  line-height: 1.4;
+  line-height: 1.6;
 }
 
-.sep {
-  opacity: 0.25;
+// ---------- Story: full width, words go from faint to ink while scrolling ----------
+
+.story {
+  @include section;
+
+  > .label {
+    display: block;
+    margin-bottom: 48px;
+  }
 }
+
+.storyText {
+  font-size: clamp(22px, 2.64vw, 45px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+
+  p + p {
+    margin-top: 0.6em;
+  }
+}
+
+// ---------- Lab ----------
 
 .lab {
-  @include ruled;
+  @include section;
   position: relative;
-  margin-block: 160px;
+  margin-bottom: 120px;
 }
 
 .labBoard {
@@ -125,13 +221,4 @@
 .labCaption {
   position: relative; // above the canvas
   display: block;
-  padding-top: 14px;
-}
-
-.story {
-  max-width: 60ch;
-
-  p + p {
-    margin-top: 1em;
-  }
 }

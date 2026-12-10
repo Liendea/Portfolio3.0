@@ -245,7 +245,7 @@ export function Hero({ logo, alt, name, role, intro, photo, sequence = [] }: Pro
         // In the sequence, any wheel / trackpad / touch scroll jumps straight to the next (or
         // previous) image. Input is swallowed while it travels and for a moment after, so a
         // trackpad's inertia tail doesn't skip images.
-        const COOLDOWN = 450 // ms after a jump lands
+        const COOLDOWN = 250 // ms after a jump lands
         let busyUntil = 0
         let animating = false
         // Stop 0 is the intro (name + text, before the photo); then one stop per image
@@ -255,7 +255,7 @@ export function Hero({ logo, alt, name, role, intro, photo, sequence = [] }: Pro
           const pts = seqScroll()
           return pts.reduce((best, p, i) => (Math.abs(p - y) < Math.abs(pts[best] - y) ? i : best), 0)
         }
-        const goTo = (y: number, duration = 0.85, ease = 'power3.inOut') => {
+        const goTo = (y: number, duration = 0.5, ease = 'power3.inOut') => {
           animating = true
           gsap.to(window, {
             scrollTo: { y, autoKill: false },
@@ -323,7 +323,7 @@ export function Hero({ logo, alt, name, role, intro, photo, sequence = [] }: Pro
                 end: `+=${150 + slides.length * 60}%`,
                 pin: true,
                 pinType,
-                scrub: 0.3,
+                scrub: 0.15,
                 invalidateOnRefresh: true,
                 // Wheel / trackpad / touch steps are driven by the Observer below; snapping
                 // only tidies up other ways of scrolling.
@@ -414,6 +414,9 @@ export function Hero({ logo, alt, name, role, intro, photo, sequence = [] }: Pro
           const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
           const tl = buildPhotoTimeline(!reduceMotion)
           if (reduceMotion) tl?.seek('small')
+          // The new pin-spacer pushes everything below the hero down: re-measure the
+          // ScrollTriggers further down the page (e.g. the pinned Testimonials)
+          ScrollTrigger.refresh()
         }),
       )
       return () => {

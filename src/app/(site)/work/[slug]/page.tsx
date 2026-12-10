@@ -7,6 +7,8 @@ import { ProjectGallery } from '@/components/sections/project/ProjectGallery'
 import { ProjectStatement } from '@/components/sections/project/ProjectStatement'
 import { DesignToCode } from '@/components/sections/project/DesignToCode'
 import { NextProject } from '@/components/sections/project/NextProject'
+import { ProjectTestimonial } from '@/components/sections/project/ProjectTestimonial'
+import { PLACEHOLDER_TESTIMONIALS, showPlaceholders } from '@/lib/placeholders'
 import { getProject, getProjectSlugs } from '@/sanity/lib/data'
 import styles from '@/components/sections/project/project.module.scss'
 
@@ -36,6 +38,8 @@ async function ProjectContent({ params }: Props) {
   const { slug } = await params
   const project = await getProject(slug)
   if (!project) notFound()
+  // Dev-only placeholder until an approved quote is linked to this project in Sanity
+  const testimonial = project.testimonial ?? (showPlaceholders ? PLACEHOLDER_TESTIMONIALS[2] : null)
 
   return (
     <article>
@@ -45,6 +49,7 @@ async function ProjectContent({ params }: Props) {
         <ProjectGallery rows={project.gallery} />
         <ProjectStatement statement={project.statement} />
         <DesignToCode media={project.designToCode} />
+        {testimonial && <ProjectTestimonial testimonial={testimonial} />}
         {project.next && project.next.slug !== project.slug && <NextProject next={project.next} />}
       </div>
     </article>

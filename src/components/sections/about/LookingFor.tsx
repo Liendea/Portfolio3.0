@@ -6,28 +6,39 @@ type Props = {
   cvUrl?: string
 }
 
-/** Roles, the type/available/location rows and the CV + contact buttons. */
+/** Roles on one line, type/available/location as three columns, then the CV + contact buttons. */
 export function LookingFor({ lookingFor, cvUrl }: Props) {
-  const meta = [
-    ['Type', lookingFor?.type],
-    ['Available', lookingFor?.available],
-    ['Location', lookingFor?.location],
-  ].filter(([, v]) => v)
+  const roles = lookingFor?.roles ?? []
+  const meta = (
+    [
+      ['Type', lookingFor?.type],
+      ['Available', lookingFor?.available],
+      ['Location', lookingFor?.location],
+    ] as const
+  ).flatMap(([label, value]) => (value ? [{ label, value }] : []))
 
   return (
-    <>
-      <section className={styles.row}>
-        <h2 className={styles.label}>Looking for roles</h2>
-        <ul className={styles.roles}>
-          {lookingFor?.roles?.map((r) => <li key={r}>{r}</li>)}
-        </ul>
-      </section>
-      {meta.map(([k, v]) => (
-        <div key={k} className={styles.metaRow}>
-          <span className={styles.label}>{k}</span>
-          <span>{v}</span>
+    <div className={styles.lookingFor}>
+      {roles.length > 0 && (
+        <div>
+          <h2 className={`${styles.label} ${styles.muted}`}>Looking for roles</h2>
+          <ul className={styles.roles}>
+            {roles.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
         </div>
-      ))}
+      )}
+      {meta.length > 0 && (
+        <dl className={styles.meta}>
+          {meta.map(({ label, value }) => (
+            <div key={label} className={styles.metaItem}>
+              <dt className={`${styles.label} ${styles.muted}`}>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className={styles.ctas}>
         {cvUrl && (
           <a href={`${cvUrl}?dl=`} className={styles.pill}>
@@ -38,6 +49,6 @@ export function LookingFor({ lookingFor, cvUrl }: Props) {
           Get in touch →
         </a>
       </div>
-    </>
+    </div>
   )
 }

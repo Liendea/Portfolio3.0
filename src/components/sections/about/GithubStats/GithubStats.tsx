@@ -58,66 +58,69 @@ export function GithubStats({ stats }: { stats: Stats }) {
 
   return (
     <section ref={root} className={styles.stats} aria-label="GitHub stats">
-      <div className={styles.contributions}>
-        <p className={styles.label}>Contributions — last 12 months</p>
-        <p className={styles.bigNumber} data-count={stats.contributions}>
-          {formatInt(stats.contributions)}
-        </p>
+      <div className={styles.summary}>
+        <div className={styles.total}>
+          <p className={styles.label}>GitHub</p>
+          <p className={styles.bigNumber} data-count={stats.contributions}>
+            {formatInt(stats.contributions)}
+          </p>
+          <p className={`${styles.label} ${styles.muted}`}>Contributions — last 12 months</p>
+        </div>
 
-        {stats.weeks.length > 0 && (
-          <div ref={calendarScroll} className={styles.calendarScroll}>
-            <div
-              className={styles.calendar}
-              style={{ gridTemplateColumns: `repeat(${stats.weeks.length}, 1fr)` }}
-              role="img"
-              aria-label={`Contribution calendar: ${formatInt(stats.contributions)} contributions in the last 12 months`}
-            >
-              {stats.weeks.flatMap((week, w) =>
-                week.map((day) => (
-                  <span
-                    key={day.date}
-                    className={styles.day}
-                    data-day
-                    data-level={day.level}
-                    // First week may start mid-week: pin each day to its weekday row
-                    style={{ gridColumn: w + 1, gridRow: new Date(`${day.date}T00:00:00Z`).getUTCDay() + 1 }}
-                    title={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${day.date}`}
-                  />
-                )),
-              )}
-            </div>
+        {stats.languages.length > 0 && (
+          <div className={styles.languages}>
+            <p className={styles.label}>Most used languages</p>
+            <ul>
+              {stats.languages.map((lang) => (
+                <li key={lang.name} className={styles.language}>
+                  <span>{lang.name}</span>
+                  <span className={styles.track} aria-hidden>
+                    <span className={styles.bar} data-bar style={{ width: `${lang.percentage}%` }} />
+                  </span>
+                  <span className={`${styles.label} ${styles.muted}`}>
+                    <span data-count={lang.percentage} data-decimals={1}>
+                      {lang.percentage.toFixed(1)}
+                    </span>
+                    %
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
-        <div className={styles.legend} aria-hidden>
-          <span className={styles.label}>Less</span>
-          {[0, 1, 2, 3, 4].map((level) => (
-            <span key={level} className={styles.day} data-level={level} />
-          ))}
-          <span className={styles.label}>More</span>
-        </div>
       </div>
 
-      {stats.languages.length > 0 && (
-        <div className={styles.languages}>
-          <p className={styles.label}>Most used languages</p>
-          <ul>
-            {stats.languages.map((lang) => (
-              <li key={lang.name} className={styles.language}>
-                <span className={styles.label}>{lang.name}</span>
-                <span className={styles.percentage}>
-                  <span data-count={lang.percentage} data-decimals={1}>
-                    {lang.percentage.toFixed(1)}
-                  </span>
-                  %
-                </span>
-                <span className={styles.track} aria-hidden>
-                  <span className={styles.bar} data-bar style={{ width: `${lang.percentage}%` }} />
-                </span>
-              </li>
-            ))}
-          </ul>
+      {stats.weeks.length > 0 && (
+        <div ref={calendarScroll} className={styles.calendarScroll}>
+          <div
+            className={styles.calendar}
+            style={{ gridTemplateColumns: `repeat(${stats.weeks.length}, 1fr)` }}
+            role="img"
+            aria-label={`Contribution calendar: ${formatInt(stats.contributions)} contributions in the last 12 months`}
+          >
+            {stats.weeks.flatMap((week, w) =>
+              week.map((day) => (
+                <span
+                  key={day.date}
+                  className={styles.day}
+                  data-day
+                  data-level={day.level}
+                  // First week may start mid-week: pin each day to its weekday row
+                  style={{ gridColumn: w + 1, gridRow: new Date(`${day.date}T00:00:00Z`).getUTCDay() + 1 }}
+                  title={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${day.date}`}
+                />
+              )),
+            )}
+          </div>
         </div>
       )}
+      <div className={styles.legend} aria-hidden>
+        <span className={styles.label}>Less</span>
+        {[0, 1, 2, 3, 4].map((level) => (
+          <span key={level} className={styles.day} data-level={level} />
+        ))}
+        <span className={styles.label}>More</span>
+      </div>
     </section>
   )
 }

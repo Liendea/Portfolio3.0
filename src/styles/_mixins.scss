@@ -1,7 +1,14 @@
-@use 'tokens' as *;
+@use "tokens" as *;
 
 @mixin from($bp) {
   @media (min-width: $bp) {
+    @content;
+  }
+}
+
+// Below tablet — for mobile-only overrides. -0.02px avoids overlap with from($bp-tablet)
+@mixin mobile {
+  @media (max-width: #{$bp-tablet - 0.02px}) {
     @content;
   }
 }

@@ -1,6 +1,7 @@
 import type { AboutPage } from '@/sanity/types'
 import styles from '@/components/sections/about/about.module.scss'
 
+/** Label left, one column per group on the right — no rule between groups. */
 export function TechStack({ groups }: { groups?: AboutPage['techGroups'] }) {
   return (
     <section className={styles.row}>
@@ -9,14 +10,11 @@ export function TechStack({ groups }: { groups?: AboutPage['techGroups'] }) {
         {groups?.map((g) => (
           <div key={g._key}>
             <h3 className={styles.techTitle}>{g.title}</h3>
-            <p className={styles.techItems}>
-              {g.items?.map((item, i) => (
-                <span key={item}>
-                  {item}
-                  {i < (g.items?.length ?? 0) - 1 && <span className={styles.sep}> · </span>}
-                </span>
+            <ul className={styles.techItems}>
+              {g.items?.map((item) => (
+                <li key={item}>{item}</li>
               ))}
-            </p>
+            </ul>
           </div>
         ))}
       </div>

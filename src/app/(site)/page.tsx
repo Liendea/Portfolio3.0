@@ -4,6 +4,8 @@ import { SelectedWork } from '@/components/sections/home/SelectedWork'
 import { LabSection } from '@/components/sections/home/LabSection'
 import { ContourField } from '@/components/labs/ContourField/ContourField'
 import { LogoLab } from '@/components/labs/LogoLab/LogoLab'
+import { Testimonials } from '@/components/sections/home/Testimonials/Testimonials'
+import { PLACEHOLDER_TESTIMONIALS, showPlaceholders } from '@/lib/placeholders'
 
 // Shown until heroIntro is filled in Sanity
 const HERO_INTRO_PLACEHOLDER = 'Designing and building\ninterfaces that are\nuseful, clear\nand a little playful'
@@ -22,6 +24,8 @@ export default async function HomePage() {
         image: p.coverImage,
         label: p.title,
       }))
+  // Dev-only placeholders until approved quotes are in Sanity
+  const testimonials = home?.testimonials?.length ? home.testimonials : showPlaceholders ? PLACEHOLDER_TESTIMONIALS : []
 
   return (
     <>
@@ -46,6 +50,8 @@ export default async function HomePage() {
       <LabSection label={home?.labs?.lab02}>
         <LogoLab />
       </LabSection>
+
+      <Testimonials items={testimonials} />
     </>
   )
 }

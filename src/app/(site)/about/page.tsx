@@ -21,11 +21,12 @@ export default async function AboutPage() {
       <PageHeading title={about?.heading ?? 'About'} left={about?.kicker} right={settings?.locations?.join(' · ')} />
 
       <div className={styles.body}>
-        <Positioning portrait={about?.portrait} text={about?.positioning} />
-        <LookingFor lookingFor={about?.lookingFor} cvUrl={about?.cvUrl} />
+        <Positioning portrait={about?.portrait} text={about?.positioning}>
+          <LookingFor lookingFor={about?.lookingFor} cvUrl={about?.cvUrl} />
+        </Positioning>
         <TechStack groups={about?.techGroups} />
-        {about?.githubUsername && <GithubSection username={about.githubUsername} stats={githubStats} />}
         <Story label={about?.storyLabel} story={about?.story} />
+        {about?.githubUsername && <GithubSection username={about.githubUsername} stats={githubStats} />}
         <AboutLab caption={about?.labCaption} />
       </div>
     </>
