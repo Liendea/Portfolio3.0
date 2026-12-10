@@ -5,16 +5,57 @@
   inset: 0;
 }
 
-// Material picker, centred along the bottom of the lab
-.picker {
+// Material picker (+ touch hint), centred along the bottom of the lab.
+// On phones the logo and the picker get their own rows, so the buttons never cover the logo.
+.controls {
   position: absolute;
   left: 50%;
   bottom: 32px;
   translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 100%;
+
+  @media (max-width: 767.98px) {
+    position: static;
+    translate: none;
+    grid-row: 2;
+    width: auto;
+    padding-bottom: 24px;
+  }
+}
+
+.stage {
+  @media (max-width: 767.98px) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 32px;
+
+    > :not(.controls) {
+      grid-row: 1;
+      min-height: 0;
+    }
+  }
+}
+
+.picker {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+// Only on touch screens, where turning the logo needs a press first
+.hint {
+  @include label;
+  display: none;
+  opacity: 0.55;
+
+  @media (hover: none) and (pointer: coarse) {
+    display: block;
+  }
 }
 
 .option {

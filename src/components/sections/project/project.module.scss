@@ -1,5 +1,4 @@
-@use 'styles/mixins' as *;
-
+@use "styles/mixins" as *;
 
 .hero {
   position: relative;
@@ -83,7 +82,9 @@
   height: 44px;
   border: 1px solid var(--ink);
   border-radius: 999px;
-  transition: background 200ms, color 200ms;
+  transition:
+    background 200ms,
+    color 200ms;
 
   &:hover {
     background: var(--ink);
@@ -98,7 +99,7 @@
   gap: var(--gutter);
   margin-bottom: var(--gutter);
 
-  &[data-layout='half'] {
+  &[data-layout="half"] {
     @include from(768px) {
       grid-template-columns: 1fr 1fr;
     }
@@ -115,7 +116,8 @@
 }
 
 .statement {
-  padding-block: 160px;
+  padding-block: 80px;
+  width: 80%;
 }
 
 .statementText {
@@ -154,7 +156,7 @@
 }
 
 .nextTitle {
-  font-size: clamp(48px, 7vw, 120px);
+  font-size: clamp(48px, 7vw, 60px);
   line-height: 1;
   letter-spacing: -0.03em;
 }

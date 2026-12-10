@@ -28,7 +28,10 @@ const DEPTH = 64; // thick and squishy — ~16 % of the diameter
 const RING_OUTER = 136;
 const RING_INNER = 120;
 const SPIN_SPEED = 0.6; // rad/s
-// Drag to turn (desktop only — on touch a drag has to keep scrolling the page)
+// Drag to turn. Mouse: grab right away. Touch: press and hold first, so a swipe over the
+// logo still scrolls the page; once held, the page stops scrolling and the finger turns it.
+const HOLD_MS = 350; // press this long before a touch grabs the logo
+const HOLD_SLOP = 10; // px the finger may wander during the press
 const DRAG_SENSITIVITY = 0.008; // rad per screen px
 const MAX_TILT = THREE.MathUtils.degToRad(25); // forward/back tilt while dragging
 const RESUME_DELAY = 2; // s after letting go before the auto spin starts again
@@ -987,26 +990,68 @@ function Logo({
     velocity: 0, // rad/s around Y at the moment of release, carried on as inertia
     releasedAt: -Infinity, // clock time of the last release
     sinceHover: false, // dragged since the pointer came over the logo: hover no longer holds the spin
+    pending: false, // touch: pressed, waiting for HOLD_MS before grabbing
+    holdTimer: 0,
+    startX: 0,
+    startY: 0,
   });
 
-  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
-    if (!canDrag || e.pointerType !== "mouse" || e.button !== 0) return;
-    e.stopPropagation();
-    (e.target as Element).setPointerCapture(e.pointerId);
+  const startDrag = (x: number, y: number) => {
     Object.assign(drag.current, {
       active: true,
-      lastX: e.clientX,
-      lastY: e.clientY,
+      lastX: x,
+      lastY: y,
       lastTime: performance.now(),
       velocity: 0,
       sinceHover: true,
     });
     speed.current = 0;
-    setCursor(e, "grabbing");
+  };
+
+  const cancelHold = () => {
+    const d = drag.current;
+    window.clearTimeout(d.holdTimer);
+    d.pending = false;
+  };
+
+  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
+    if (e.pointerType === "mouse") {
+      if (!canDrag || e.button !== 0) return;
+      e.stopPropagation();
+      (e.target as Element).setPointerCapture(e.pointerId);
+      startDrag(e.clientX, e.clientY);
+      setCursor(e, "grabbing");
+      return;
+    }
+    // Touch / pen: grab only after a press. Until then the page scrolls as usual (the browser
+    // cancels the pointer when a scroll starts, which also cancels the press).
+    e.stopPropagation();
+    (e.target as Element).setPointerCapture(e.pointerId);
+    cancelHold();
+    const d = drag.current;
+    Object.assign(d, {
+      pending: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+    });
+    d.holdTimer = window.setTimeout(() => {
+      if (!d.pending) return;
+      d.pending = false;
+      startDrag(d.lastX, d.lastY);
+      popTime.current = 0; // a small squish says "got it"
+      if ("vibrate" in navigator) navigator.vibrate(10);
+    }, HOLD_MS);
   };
 
   const onPointerMove = (e: ThreeEvent<PointerEvent>) => {
     const d = drag.current;
+    if (d.pending) {
+      Object.assign(d, { lastX: e.clientX, lastY: e.clientY });
+      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > HOLD_SLOP) cancelHold();
+      return;
+    }
     if (!d.active || !spin.current || !tilt.current) return;
     const now = performance.now();
     const dx = e.clientX - d.lastX;
@@ -1025,6 +1070,11 @@ function Logo({
 
   const endDrag = (e: ThreeEvent<PointerEvent>) => {
     const d = drag.current;
+    if (d.pending) {
+      cancelHold();
+      (e.target as Element).releasePointerCapture(e.pointerId);
+      return;
+    }
     if (!d.active) return;
     (e.target as Element).releasePointerCapture(e.pointerId);
     d.active = false;
@@ -1032,8 +1082,28 @@ function Logo({
     // A pause before letting go means no throw
     if (performance.now() - d.lastTime > 80) d.velocity = 0;
     speed.current = d.velocity;
-    setCursor(e, "grab");
+    if (e.pointerType === "mouse") setCursor(e, "grab");
   };
+
+  // While a touch holds the logo the page must not scroll (and a long press must not open the
+  // context menu). touchmove needs a non-passive listener for preventDefault to count.
+  const canvasEl = useThree((state) => state.gl.domElement);
+  useEffect(() => {
+    const d = drag.current;
+    const blockScroll = (ev: TouchEvent) => {
+      if (d.active) ev.preventDefault();
+    };
+    const blockMenu = (ev: Event) => {
+      if (d.active || d.pending) ev.preventDefault();
+    };
+    canvasEl.addEventListener("touchmove", blockScroll, { passive: false });
+    canvasEl.addEventListener("contextmenu", blockMenu);
+    return () => {
+      window.clearTimeout(d.holdTimer);
+      canvasEl.removeEventListener("touchmove", blockScroll);
+      canvasEl.removeEventListener("contextmenu", blockMenu);
+    };
+  }, [canvasEl]);
 
   const geometry = useMemo(() => buildLogoGeometry(), []);
   const soft = useSoftModel(
@@ -1232,6 +1302,8 @@ export default function Logo3D({
       camera={{ position: [0, 2.6, 10], fov: 35 }}
       gl={{ antialias: true, alpha: true }}
       shadows="soft"
+      // A long press on the logo grabs it: no text selection or iOS callout
+      style={{ userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
     >
       <Environment />
       <directionalLight

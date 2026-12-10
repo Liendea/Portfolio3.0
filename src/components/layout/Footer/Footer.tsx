@@ -1,5 +1,6 @@
 import { FooterTop } from '@/components/layout/Footer/FooterTop'
 import type { HomePage, SiteSettings } from '@/sanity/types'
+import { ArrowIcon } from '@/components/ui/ArrowIcon/ArrowIcon'
 import styles from '@/components/layout/Footer/Footer.module.scss'
 
 type Props = {
@@ -25,8 +26,9 @@ export function Footer({ settings, aboutTeaser }: Props) {
           <ul>
             {(settings?.socials ?? []).map((s) => (
               <li key={s._key ?? s.url}>
-                <a href={s.url} target="_blank" rel="noreferrer">
-                  {s.label} ↗
+                <a href={s.url} target="_blank" rel="noreferrer" className={styles.social}>
+                  {s.label}
+                  <ArrowIcon />
                 </a>
               </li>
             ))}

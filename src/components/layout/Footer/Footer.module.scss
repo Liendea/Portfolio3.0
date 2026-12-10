@@ -81,3 +81,10 @@
   align-self: end;
   justify-self: end;
 }
+
+// Connect links: label + outlined arrow
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

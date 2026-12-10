@@ -40,3 +40,10 @@
   font-size: 14px;
   opacity: 0.6;
 }
+
+// Connect links: label + outlined arrow
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

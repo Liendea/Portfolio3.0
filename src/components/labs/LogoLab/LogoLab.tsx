@@ -30,18 +30,21 @@ export function LogoLab() {
   return (
     <div ref={ref} className={styles.stage}>
       {mounted && <Logo3D active={active} surface={surface} />}
-      <div className={styles.picker} role="group" aria-label="Logo material">
-        {LOGO_MATERIALS.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            className={styles.option}
-            aria-pressed={surface === m.id}
-            onClick={() => setSurface(m.id)}
-          >
-            {m.label}
-          </button>
-        ))}
+      <div className={styles.controls}>
+        <p className={styles.hint}>Press and hold the logo to turn it</p>
+        <div className={styles.picker} role="group" aria-label="Logo material">
+          {LOGO_MATERIALS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={styles.option}
+              aria-pressed={surface === m.id}
+              onClick={() => setSurface(m.id)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

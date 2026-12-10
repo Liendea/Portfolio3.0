@@ -290,3 +290,12 @@ $bar-h: 44px;
     animation: none;
   }
 }
+
+// Footer links in the panel: label + outlined arrow (an SVG, so phones never swap in an emoji)
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

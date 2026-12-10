@@ -1,4 +1,5 @@
 import type { Link } from '@/sanity/types'
+import { ArrowIcon } from '@/components/ui/ArrowIcon/ArrowIcon'
 import styles from '@/components/sections/contact/contact.module.scss'
 
 type Props = { email?: string; note?: string; socials?: Link[] }
@@ -19,8 +20,9 @@ export function ContactDirect({ email, note, socials }: Props) {
       <ul>
         {socials?.map((s) => (
           <li key={s._key ?? s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer">
-              {s.label} ↗
+            <a href={s.url} target="_blank" rel="noreferrer" className={styles.social}>
+              {s.label}
+              <ArrowIcon />
             </a>
           </li>
         ))}

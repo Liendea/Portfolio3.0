@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import type { Link as NavItem } from '@/sanity/types'
 import { useMenu } from '@/components/layout/Menu/MenuProvider'
 import { ThemeToggle } from '@/components/layout/Menu/ThemeToggle'
+import { ArrowIcon } from '@/components/ui/ArrowIcon/ArrowIcon'
 import styles from '@/components/layout/Menu/Menu.module.scss'
 
 type Props = {
@@ -88,8 +89,9 @@ export function MenuPanel({ items, email, socials = [] }: Props) {
           <ul>
             {socials.map((s) => (
               <li key={s._key ?? s.url}>
-                <a href={s.url} target="_blank" rel="noreferrer">
-                  {s.label} ↗
+                <a href={s.url} target="_blank" rel="noreferrer" className={styles.footerLink}>
+                  {s.label}
+                  <ArrowIcon />
                 </a>
               </li>
             ))}
@@ -100,12 +102,16 @@ export function MenuPanel({ items, email, socials = [] }: Props) {
           <ul>
             {email && (
               <li>
-                <a href={`mailto:${email}`}>{email} ↗</a>
+                <a href={`mailto:${email}`} className={styles.footerLink}>
+                  {email}
+                  <ArrowIcon />
+                </a>
               </li>
             )}
             <li>
-              <Link href="/contact" onClick={onNavigate}>
-                Contact form →
+              <Link href="/contact" onClick={onNavigate} className={styles.footerLink}>
+                Contact form
+                <ArrowIcon />
               </Link>
             </li>
           </ul>
